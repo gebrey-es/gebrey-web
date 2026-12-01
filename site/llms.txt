@@ -1,11 +1,12 @@
 # GEBREY
 
-> Software y webs a medida desde Tenerife: productos propios conectados entre sí (GR Gestor, GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.
+> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en oposiciones.gebrey.es; GR Gestor, GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.
 
 Contacto: hola@gebrey.es · +34 822 276 190 · Avda. Tres de Mayo 30, Edificio Ahlers, 1.ª planta, 38005 Santa Cruz de Tenerife
 
 ## Productos
 
+- GR Oposiciones (test de oposiciones con las preguntas oficiales): Test de oposiciones gratis con las preguntas de los repertorios y exámenes oficiales (más de cien oposiciones, con todas las del Servicio Canario de la Salud): test corregidos al momento, simulacros con tiempo y penalización, repaso de fallos y repaso espaciado. Gratis con anuncios (3 test al día de hasta 25 preguntas por oposición); Premium, 6,99 € al mes con impuestos incluidos, sin límites ni anuncios. No es una web oficial. Sitio: https://oposiciones.gebrey.es/. Un test sin cuenta: https://oposiciones.gebrey.es/o/scs-celador
 - GR Gestor (facturación con VERI*FACTU para autónomos y gestorías): Facturas lacradas con VERI*FACTU que se escriben en una frase desde el móvil, lo que es de Hacienda apartado en su sobre y la gestoría viéndolo todo al momento. Sitio: https://grgestor.es Demo sin cuenta: https://grgestor.es/app/demo/autonomo
 - GR Gestor Plus (la app del negocio, su equipo y su gestoría, pronto en Google Play): La súper app de la familia GR Gestor para negocios (autónomos y empresas), sus empleados y su gestoría: presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, gastos con la foto del ticket, el trimestre, escáner y herramientas PDF, cartas de la Administración explicadas con su plazo, fichajes (también sin cobertura), cuadrante, ausencias, nóminas que se firman y el registro para la Inspección. Lo que lee con IA (tickets, cartas, facturas dictadas) lo lee con la clave de IA de cada negocio o gestoría (por defecto, Google Gemini, gratis desde Google AI Studio). Android y web; pendiente de publicar en Google Play. Precios con impuestos incluidos: gratis con anuncios (3 facturas al mes y hasta 3 personas); Cuentas 6,99 € al mes por negocio; Papeles 6,99 € al mes por negocio; Equipo 1,39 € por persona y mes, el mismo para todas; gestorías: 3,99 € por persona del despacho y, si incluyen a sus clientes, 3,99 € por cliente (2,99 € del 51 al 200 y 1,99 € desde el 201) y Equipo para sus empleados. Al año, un 15 % menos. Privacidad: https://grgestor.es/plus-privacidad.html. Demo sin cuenta: https://plus.grgestor.es/app/demo/administrador; como empleado: https://plus.grgestor.es/app/demo/empleado
 - GR Fichajes (el registro de jornada de la familia GR Gestor, pronto en Google Play): El equipo ficha desde el móvil (también sin cobertura), cada fichaje queda sellado y la gestoría recibe las horas de cada mes, listas para las nóminas. Gratis hasta 3 personas; sin anuncios, 1,39 € por persona y mes, impuestos incluidos y sin cuota de empresa. Sitio: https://grgestor.es/fichajes.html Demo sin cuenta: https://plus.grgestor.es/fichajes/demo/encargado
@@ -24,4 +25,5 @@ Contacto: hola@gebrey.es · +34 822 276 190 · Avda. Tres de Mayo 30, Edificio A
 ## Páginas
 
 - [Inicio](https://gebrey.es/)
-- [Aviso legal y privacidad](https://gebrey.es/legal.html)
+- [Aviso legal](https://gebrey.es/legal.html)
+- [Política de privacidad y cookies](https://gebrey.es/privacidad.html)
