@@ -24,6 +24,7 @@
   --c-apps: #ff86c8;            /* Apps: rosa */
   --c-web: #b9a7ff;             /* Web y hosting: lila */
   --c-jornada: #ff8fb8;         /* GR Fichajes (el registro de jornada): rosa */
+  --c-oposiciones: #5ccf8f;     /* GR Oposiciones: verde laurisilva */
   --c: var(--accent);
   --on-c: #1a0d0a;
 
@@ -64,6 +65,7 @@
     --c-apps: #c4177a;
     --c-web: #6a52d8;
     --c-jornada: #c2316b;
+    --c-oposiciones: #146c43;
     --on-c: #fff8ee;
     color-scheme: light;
   }
@@ -86,6 +88,7 @@
   --c-apps: #c4177a;
   --c-web: #6a52d8;
   --c-jornada: #c2316b;
+  --c-oposiciones: #146c43;
   --on-c: #fff8ee;
   color-scheme: light;
 }
@@ -171,7 +174,7 @@ html.reel.docked .top .logo { visibility: visible; }
   :root:not([data-theme="dark"]) .theme .sun { display: block; }
   :root:not([data-theme="dark"]) .theme .moon { display: none; }
 }
-@media (max-width: 560px) { .top-right a { display: none; } }
+@media (max-width: 560px) { .top-right .top-mail { display: none; } }
 
 /* ---------- el wordmark: nace grande en la portada y se recoge en la cabecera ---------- */
 .mark-slot { --w: 3.3; position: relative; }
@@ -388,7 +391,7 @@ html.motion .index-g { opacity: 0; animation: fade 0.8s var(--ease-out) forwards
 /* escena final: contacto */
 .end { --c: var(--accent); min-height: 100lvh; background: var(--bg); padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
 .end .end-in { display: grid; gap: clamp(1.5rem, 4vh, 3rem); }
-.end h2 { --t: clamp(0, calc((var(--e) - 0.05) / 0.4), 1); font-size: var(--fs-2); font-weight: 600; color: var(--ink-2); clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0); }
+.end .end-t { --t: clamp(0, calc((var(--e) - 0.05) / 0.4), 1); font-size: var(--fs-2); font-weight: 600; color: var(--ink-2); clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0); }
 .mail-row { display: grid; gap: 1rem; justify-items: start; }
 .mail {
   --w: 7.6;
@@ -492,4 +495,49 @@ html.motion .quote[open] .q-in { animation: q-in .55s var(--ease-out); }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .cue::after { display: none; }
   .scene { transform: none; border-radius: 0; }
+}
+
+/* ---------- GR Oposiciones en la portada y en la cabecera ---------- */
+.hero-op {
+  display: grid; gap: .25rem; justify-self: start; max-width: 44rem;
+  padding: .9rem 1.1rem; border-radius: 14px; text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--c-oposiciones) 55%, transparent);
+  background: color-mix(in oklab, var(--bg) 88%, var(--c-oposiciones));
+  transition: border-color .3s, transform .3s var(--ease-out);
+}
+.hero-op:hover { border-color: var(--c-oposiciones); transform: translateY(-2px); }
+.hero-op-k { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--c-oposiciones); font-weight: 600; }
+.hero-op-t { color: var(--ink); font-weight: 600; text-wrap: pretty; }
+.hero-op-u { color: var(--ink-2); font-size: .92rem; }
+html.motion .hero-op { opacity: 0; animation: fade 0.9s var(--ease-out) 1.05s forwards; }
+.top-op { color: var(--c-oposiciones) !important; }
+
+/* ---------- qué hacemos y cómo (texto propio, en la escena final) ---------- */
+/* la escena final ya es más alta que la pantalla y nada la cubre: no se encoge ni se oscurece al bajar */
+.scene.end { transform: none; border-radius: 0; }
+.scene.end::after { opacity: 0; }
+.about { display: grid; gap: 1.2rem; padding-bottom: clamp(1.5rem, 6vh, 4rem); border-bottom: 1px solid var(--line); }
+.end .about h2 { clip-path: none; font-size: var(--fs-2); font-weight: 700; color: var(--ink); }
+.about-lead { font-size: var(--fs-1); color: var(--ink-2); max-width: 62ch; text-wrap: pretty; }
+.about-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.4rem 2.4rem; }
+.about-cols article { display: grid; gap: .7rem; align-content: start; }
+.about-cols h3 { font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+.about-cols p { color: var(--ink-2); line-height: 1.6; }
+.about a { color: var(--ink); text-decoration-color: var(--c-oposiciones); }
+
+/* ---------- política de privacidad: listas y tabla de cookies ---------- */
+.legal h3 { font-size: 1.05rem; margin-top: .4rem; }
+.legal ul { color: var(--ink-2); padding-left: 1.2rem; display: grid; gap: .4rem; }
+.legal a { color: var(--ink); }
+.table-wrap { overflow-x: auto; }
+.legal table { border-collapse: collapse; width: 100%; font-size: .9rem; color: var(--ink-2); }
+.legal caption { text-align: left; color: var(--ink-3); font-size: .85rem; padding-bottom: .5rem; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.legal th { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .legal table, .legal caption, .legal tbody, .legal tr, .legal td { display: block; width: 100%; }
+  .legal thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .legal tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  .legal td { border: 0; padding: .15rem 0; }
+  .legal td:first-child { color: var(--ink); font-weight: 600; }
 }

@@ -16,6 +16,7 @@ const SITES = {
   citras: { url: 'https://mbtenerife.es/citras/' },
   marnin: { url: 'https://marnin.es/' },
   grgestor: { url: 'https://grgestor.es/' },
+  oposiciones: { url: 'https://oposiciones.gebrey.es/' },
 };
 const FPS = 30;
 const OUT = path.join(__dirname, 'src', 'assets', 'video');

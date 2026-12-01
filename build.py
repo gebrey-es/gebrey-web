@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Construye el sitio GEBREY: dist/ (para el servidor) y preview/ (para la vista previa como artifact).
-Una sola página con los proyectos, más el aviso legal."""
+Una sola página con los proyectos y su texto propio, más el aviso legal y la política de privacidad y cookies."""
 import os, shutil, html, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +9,9 @@ DIST = os.path.join(ROOT, "dist")
 PREV = os.path.join(ROOT, "preview")
 SITE = "https://gebrey.es"
 TODAY = datetime.date.today().isoformat()
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+_hoy = datetime.date.today()
+TODAY_ES = f"{_hoy.day} de {MESES[_hoy.month - 1]} de {_hoy.year}"
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -22,13 +25,19 @@ FAVICON = ("data:image/svg+xml," + html.escape(
 SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>'
 
-# El nombre solo aparece en el aviso legal (lo exige la LSSI); la portada es un escaparate de proyectos.
+# El nombre solo aparece en el aviso legal y en la política de privacidad (lo exigen la LSSI y el RGPD).
 PERSON = dict(
     name="Francisco Gebrié Vicente", email="hola@gebrey.es", phone="+34 822 276 190", phone_tel="+34822276190",
     address=["Avda. Tres de Mayo 30, Edificio Ahlers, 1.ª planta", "38005 Santa Cruz de Tenerife"],
 )
 ORG = "https://gebrey.es/#org"
 INDEXNOW_KEY = "bf8285b213157c518309b0364a3946ae"
+# Google AdSense (anuncios de GR Oposiciones en oposiciones.gebrey.es) y AdMob (las apps de Android): sus ads.txt
+# van en la raíz de gebrey.es. La portada lleva además la etiqueta de la cuenta de AdSense, que Google usa para
+# comprobar el sitio; gebrey.es no carga anuncios.
+ADSENSE = "ca-pub-8432371485934419"
+ADS_TXT = "google.com, pub-8432371485934419, DIRECT, f08c47fec0942fa0\n"
+APP_ADS_TXT = "google.com, pub-1409595238486491, DIRECT, f08c47fec0942fa0\n"
 
 def v(rel):
     """Huella del contenido de un asset (src/assets/...) para romper la caché cuando cambia."""
@@ -49,6 +58,7 @@ def video_shot(lap, mob, lap_label, mob_label, local=True):
     return (f'<div class="shot video">\n  {tag("lap", lap, lap_label, 0)}\n'
             f'  <div class="phone pc" style="--i:3">{tag("mob", mob, mob_label, 3)}</div>\n</div>')
 
+OPOSICIONES = "https://oposiciones.gebrey.es/"
 PLAY_SORTEO = "https://play.google.com/store/apps/details?id=es.gebrey.sorteoenregla"
 PLAY_REPERTORIOS = "https://play.google.com/store/apps/details?id=es.gebrey.repertorioposicion"
 
@@ -107,6 +117,20 @@ SHOT_WEB = """<div class="shot web" aria-hidden="true">
 </div>"""
 
 PROJECTS = [
+    # La web de GR Oposiciones (oposiciones.gebrey.es) va la primera: es el contenido que más gente usa
+    # (y el que mira Google al revisar gebrey.es para AdSense). Su recorrido lo graba record.js.
+    dict(
+        slug="oposiciones", name="GR Oposiciones", color="var(--c-oposiciones)", kind="producto",
+        kicker="Test de oposiciones con las preguntas oficiales",
+        one="Practica con las preguntas de los repertorios y exámenes oficiales de más de cien oposiciones, con todas las del Servicio Canario de la Salud: test corregidos al momento, simulacros con tiempo y penalización, repaso de lo que fallas y estadísticas de tu avance. Gratis para empezar, en el ordenador y en el móvil.",
+        url=OPOSICIONES, link="Entrar en oposiciones.gebrey.es",
+        url2=OPOSICIONES + "o/scs-celador", link2="Probar un test",
+        llm="Test de oposiciones gratis con las preguntas de los repertorios y exámenes oficiales (más de cien oposiciones, con todas las del Servicio Canario de la Salud): "
+            "test corregidos al momento, simulacros con tiempo y penalización, repaso de fallos y repaso espaciado. Gratis con anuncios (3 test al día de hasta 25 preguntas por oposición); "
+            "Premium, 6,99 € al mes con impuestos incluidos, sin límites ni anuncios. No es una web oficial. Sitio: " + OPOSICIONES
+            + ". Un test sin cuenta: " + OPOSICIONES + "o/scs-celador",
+        schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes oficiales: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"}]}',
+        shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
         slug="grgestor", name="GR Gestor", color="var(--c-grgestor)", kind="producto",
         kicker="Facturación con VERI*FACTU para autónomos y gestorías",
@@ -243,7 +267,7 @@ def header(home):
     return (f'<a class="skip" href="#main">Saltar al contenido</a>'
             f'<header class="top"><div class="wrap">'
             f'<a class="logo" href="{home}" aria-label="GEBREY, inicio">GEB<span class="r">R</span>EY</a>'
-            f'<div class="top-right"><a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>'
+            f'<div class="top-right"><a class="top-op" href="{OPOSICIONES}">GR Oposiciones</a><a class="top-mail" href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>'
             f'<button class="theme" type="button" aria-label="Cambiar entre tema claro y oscuro">{SUN}{MOON}</button></div>'
             f'</div></header>')
 
@@ -289,6 +313,30 @@ def quote_dialog():
   </div>
 </dialog>'''
 
+# ---------- qué hacemos y cómo: el texto propio de la portada ----------
+ABOUT = f"""    <div class="about" id="nosotros" aria-labelledby="t-nosotros">
+      <h2 id="t-nosotros">Qué hacemos y cómo</h2>
+      <p class="about-lead">GebRey es un estudio de software de Santa Cruz de Tenerife. Hacemos productos propios para problemas concretos del día a día (estudiar una oposición, facturar, llevar el registro de jornada, coordinar una flota) y los mantenemos nosotros: el código, los servidores y la atención a quien los usa.</p>
+      <div class="about-cols">
+        <article>
+          <h3>Para quien prepara una oposición</h3>
+          <p>En muchas oposiciones, como las del Servicio Canario de la Salud, el examen sale de un repertorio oficial de preguntas que publica la Administración. Lo que más ayuda es practicar con esas preguntas hasta dominarlas, y para eso hicimos <a href="{OPOSICIONES}">GR Oposiciones</a>.</p>
+          <p>Eliges tu oposición y haces test que se corrigen al momento, con la respuesta correcta a la vista. Los simulacros van con tiempo y con la penalización habitual (cada fallo resta un tercio de acierto con cuatro opciones). Con Premium, además, lo que fallas vuelve al día siguiente y lo que aciertas, al cabo de 1, 3, 7, 14 y 30 días, justo antes de olvidarlo. Empezar es gratis y no hace falta cuenta para probar un test.</p>
+          <p>GR Oposiciones no es una web oficial ni actúa en nombre de ninguna Administración: las convocatorias, los temarios y las fechas se consultan siempre en el boletín oficial de cada una.</p>
+        </article>
+        <article>
+          <h3>Para negocios y gestorías</h3>
+          <p>GR Gestor hace facturas con VERI*FACTU, el sistema de Hacienda para que cada factura quede registrada sin poder retocarse, y aparta lo que es de Hacienda (el IVA o el IGIC y el IRPF) para que el trimestre no pille por sorpresa. GR Fichajes lleva el registro de jornada, obligatorio para todas las empresas desde 2019: cada fichaje queda sellado en una cadena que nadie puede alterar después, y la gestoría recibe las horas del mes para las nóminas.</p>
+          <p>Todos funcionan solos y se conectan entre sí cuando hace falta. Cada uno tiene su demo sin cuenta y su precio publicado, con los impuestos incluidos.</p>
+        </article>
+        <article>
+          <h3>Cómo trabajamos</h3>
+          <p>Lo gratuito se paga con anuncios y siempre hay una opción de pago sin ellos. Los anuncios los sirve Google y solo se personalizan si das tu permiso: lo explicamos en la <a href="privacidad.html">política de privacidad y cookies</a>.</p>
+          <p>Pedimos los mínimos datos: la ubicación al fichar está desactivada por defecto, las demos usan personas inventadas y no vendemos datos a nadie. Y si necesitas una web o una herramienta a medida, te la hacemos y te la alojamos, como hicimos con la de Marnin.</p>
+        </article>
+      </div>
+    </div>"""
+
 # ---------- índice ----------
 def index_page(preview=False):
     rel, home = "", "#inicio"
@@ -331,8 +379,9 @@ def index_page(preview=False):
               + ",".join(p["schema"] for p in PROJECTS)
               + ']}')
     extra = f'<script type="application/ld+json">{schema}</script>'
-    out = head("GEBREY — proyectos de software y web",
-               "GR Gestor, la facturación con VERI*FACTU; GR Gestor Plus; GR Fichajes, el registro de jornada; Citras y ViaConextaHub. Y webs a medida, como la de Marnin.",
+    extra += f'<meta name="google-adsense-account" content="{ADSENSE}">'
+    out = head("GEBREY — software y web desde Tenerife",
+               "GR Oposiciones, test de oposiciones con las preguntas oficiales; GR Gestor, la facturación con VERI*FACTU; GR Fichajes, el registro de jornada, y más.",
                SITE + "/", "assets/css/site.css", extra, preview)
     out += header(home)
     out += f'''
@@ -342,6 +391,7 @@ def index_page(preview=False):
     <div class="mark-slot" data-fit="GEBREY" data-fit-wdth="88"><span class="mark-ph" aria-hidden="true">GEBREY</span><a class="mark" href="#inicio" aria-label="GEBREY, inicio"><span class="lw" style="--i:0"><span class="l">G</span></span><span class="lw" style="--i:1"><span class="l">E</span></span><span class="lw" style="--i:2"><span class="l">B</span></span><span class="lw r" style="--i:3"><span class="l">R</span></span><span class="lw" style="--i:4"><span class="l">E</span></span><span class="lw" style="--i:5"><span class="l">Y</span></span></a></div>
     <h1 class="tag">Proyectos de software y web.</h1>
     <p class="hero-lead">Hacemos y mantenemos nuestros productos, conectados entre sí, y las webs y los portales de nuestros clientes. Desde Tenerife.</p>
+    <a class="hero-op" href="{OPOSICIONES}"><span class="hero-op-k">Para opositores</span><span class="hero-op-t">GR Oposiciones: test gratis con las preguntas oficiales de más de cien oposiciones</span><span class="hero-op-u">oposiciones.gebrey.es <span aria-hidden="true">→</span></span></a>
     <nav class="index" aria-label="Productos, clientes y servicios">{index}</nav>
   </div>
   <a class="cue" href="#{PROJECTS[0]["slug"]}" aria-label="Bajar al primer proyecto"></a>
@@ -349,7 +399,8 @@ def index_page(preview=False):
 {scenes}
 <section class="scene end" id="contacto" aria-labelledby="t-contacto">
   <div class="wrap s-in end-in">
-    <h2 id="t-contacto">Cuéntame tu proyecto.</h2>
+{ABOUT}
+    <h2 class="end-t" id="t-contacto">Cuéntame tu proyecto.</h2>
     <div class="mail-row">
       <a class="mail" id="mail" href="mailto:{PERSON["email"]}" data-fit="{PERSON["email"]}"><span class="vh">{PERSON["email"]}</span><span aria-hidden="true">{letters(PERSON["email"])}</span></a>
       <button class="copy" type="button" data-copy="{PERSON["email"]}" aria-controls="mail">Copiar el correo</button>
@@ -361,7 +412,9 @@ def index_page(preview=False):
     </div>
     <div class="end-foot">
       <span>GEBREY</span>
-      <a href="legal.html">Aviso legal y privacidad</a>
+      <a href="{OPOSICIONES}">GR Oposiciones</a>
+      <a href="legal.html">Aviso legal</a>
+      <a href="privacidad.html">Privacidad y cookies</a>
     </div>
   </div>
 </section>
@@ -374,27 +427,101 @@ def index_page(preview=False):
         out += '</body></html>'
     return out
 
-# ---------- legal ----------
+# ---------- legal: aviso legal (LSSI) y, aparte, la política de privacidad y cookies ----------
+PRIVACIDAD_URL = SITE + "/privacidad.html"
+
 def legal_page():
-    out = head("Aviso legal — GEBREY", "Aviso legal y política de privacidad de gebrey.es.", SITE + "/legal.html", "assets/css/site.css")
+    out = head("Aviso legal — GEBREY", "Aviso legal de gebrey.es: quién es el titular, qué es este sitio y sus condiciones de uso.", SITE + "/legal.html", "assets/css/site.css")
     out += header("index.html")
-    out += f'''
+    out += f"""
 <main id="main" class="wrap"><div class="legal">
-  <h1>Aviso legal y privacidad</h1>
+  <h1>Aviso legal</h1>
+  <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), estos son los datos del titular de gebrey.es y las condiciones de uso del sitio.</p>
   <h2>Titular</h2>
-  <p>{PERSON["name"]}. NIF 07.979.288-J. Domicilio: {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: {PERSON["email"]}. Teléfono: {PERSON["phone"]}.</p>
+  <p>{PERSON["name"]} (GEBREY). NIF 07.979.288-J. Domicilio: {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>. Teléfono: {PERSON["phone"]}.</p>
   <h2>Qué es este sitio</h2>
-  <p>gebrey.es presenta los productos que desarrolla su titular y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto y cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
-  <h2>Datos personales</h2>
-  <p>Los únicos datos que se tratan son los que tú envías al escribir por correo o llamar: se usan para responderte y, si lo pides, para preparar un presupuesto. La base legal es tu consentimiento y, en su caso, la relación precontractual. No se ceden a terceros salvo obligación legal y se conservan mientras dure la conversación o la relación profesional.</p>
-  <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {PERSON["email"]}. También puedes reclamar ante la Agencia Española de Protección de Datos.</p>
-  <h2>Cookies</h2>
-  <p>Este sitio no usa cookies de seguimiento ni analítica de terceros. Solo guarda en tu navegador, si la eliges, la preferencia de tema claro u oscuro.</p>
+  <p>gebrey.es presenta los productos que desarrolla su titular, como <a href="{OPOSICIONES}">GR Oposiciones</a> (oposiciones.gebrey.es), GR Gestor o GR Fichajes, y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto tiene sus propias condiciones; cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
+  <p>GR Oposiciones es un servicio privado para practicar: no es una web oficial ni actúa en nombre de ninguna Administración.</p>
+  <h2>Condiciones de uso</h2>
+  <p>El uso de gebrey.es es libre y gratuito. Quien lo usa se compromete a hacerlo de buena fe y sin dañar el sitio ni a terceros. La información se ofrece con cuidado, pero puede cambiar sin aviso; los precios y condiciones válidos son los que figuran en la web de cada producto en el momento de contratarlo.</p>
+  <h2>Enlaces</h2>
+  <p>Los enlaces a sitios de terceros se ofrecen por comodidad. Su titular no controla ni responde de su contenido.</p>
   <h2>Propiedad intelectual</h2>
-  <p>Los textos, el diseño y el código de gebrey.es son de su titular. Las marcas de los proyectos enlazados pertenecen a sus respectivos titulares.</p>
-  <p><a class="back" href="index.html">Volver a los proyectos</a></p>
+  <p>Los textos, el diseño, los vídeos y el código de gebrey.es son de su titular. Las marcas de los proyectos de clientes pertenecen a sus respectivos titulares. No se permite reproducirlos sin permiso, salvo para citarlos con enlace.</p>
+  <h2>Privacidad y cookies</h2>
+  <p>Cómo se tratan los datos personales y qué cookies se usan, también las de publicidad, se explica en la <a href="privacidad.html">política de privacidad y cookies</a>.</p>
+  <h2>Ley aplicable</h2>
+  <p>Este aviso se rige por la ley española. Para cualquier controversia, y salvo que la ley disponga otra cosa a favor de quien sea consumidor, serán competentes los juzgados de Santa Cruz de Tenerife.</p>
+  <p><a class="back" href="index.html">Volver a la portada</a></p>
 </div></main>
-'''
+"""
+    out += scripts("")
+    out += '</body></html>'
+    return out
+
+# Cookies de publicidad de Google (AdSense en la web de GR Oposiciones). Nombres y plazos, según la documentación de Google.
+COOKIES_ANUNCIOS = [
+    ("__gads, __gpi", "Google AdSense, en el dominio de la web", "Mostrar anuncios, limitar las veces que ves el mismo y medir su rendimiento", "13 meses"),
+    ("__eoi", "Google AdSense, en el dominio de la web", "Seguridad y prevención del fraude en los anuncios", "6 meses"),
+    ("IDE, test_cookie", "Google (doubleclick.net)", "Mostrar y medir anuncios y, solo con tu permiso, personalizarlos según tu navegación anterior", "Hasta 13 meses (test_cookie, 15 minutos)"),
+    ("FCCDCF, FCNEC", "Google (aviso de consentimiento)", "Guardar lo que eliges en el aviso de consentimiento", "Hasta 13 meses"),
+]
+
+def privacidad_page():
+    filas = "".join(f"<tr><td>{html.escape(n)}</td><td>{html.escape(q)}</td><td>{html.escape(f)}</td><td>{html.escape(d)}</td></tr>" for n, q, f, d in COOKIES_ANUNCIOS)
+    out = head("Política de privacidad y cookies — GEBREY",
+               "Qué datos se tratan en gebrey.es y en GR Oposiciones, qué cookies se usan (también las de publicidad de Google) y cómo cambiar tu elección.",
+               PRIVACIDAD_URL, "assets/css/site.css")
+    out += header("index.html")
+    out += f"""
+<main id="main" class="wrap"><div class="legal">
+  <h1>Política de privacidad y cookies</h1>
+  <p>Esta política explica qué datos personales se tratan en gebrey.es y en la web de <a href="{OPOSICIONES}">GR Oposiciones</a> (oposiciones.gebrey.es), qué cookies se usan, también las de publicidad, y cómo puedes decidir sobre ellas. Las apps para Android tienen su propia política: <a href="sorteo-en-regla-privacidad.html">Sorteo en Regla</a> y <a href="repertorios-scs-privacidad.html">Repertorios Oposiciones</a>.</p>
+
+  <h2>Responsable</h2>
+  <p>{PERSON["name"]} (GEBREY), NIF 07.979.288-J, {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>.</p>
+
+  <h2>Qué datos se tratan en gebrey.es</h2>
+  <p>gebrey.es no tiene cuentas ni muestra anuncios. Solo trata los datos que tú envías al escribir por correo, llamar o rellenar el formulario de presupuesto (tu nombre, tu correo y lo que cuentas): se usan para responderte y, si lo pides, para preparar un presupuesto. La base legal es tu consentimiento y, en su caso, la relación precontractual. Se conservan mientras dure la conversación o la relación profesional y, después, el tiempo que exija la ley.</p>
+  <p>Como cualquier web, el servidor que la aloja registra datos técnicos de cada visita (la dirección IP, la página pedida y la hora) para su seguridad y funcionamiento, y los borra pasado un tiempo. Las tipografías se cargan desde Google Fonts, por lo que tu navegador se conecta a los servidores de Google, que reciben tu dirección IP.</p>
+
+  <h2>Qué datos se tratan en GR Oposiciones</h2>
+  <p>Para probar un test no hace falta cuenta. Si te creas una en oposiciones.gebrey.es, se guardan tu nombre, tu correo y tu contraseña cifrada, y tu progreso (test, respuestas y notas) para tus estadísticas y el repaso; la base es el contrato del servicio. Si te haces Premium, el pago lo gestiona Stripe: no vemos ni guardamos los datos de tu tarjeta, y la factura se conserva el tiempo que exige la ley fiscal. Los avisos de convocatorias y novedades solo te llegan si los marcas. Desde Mi cuenta puedes descargar tus datos y borrar la cuenta, y tu progreso se borra al momento. El detalle está en la <a href="{OPOSICIONES}legal.php?d=privacidad">política de privacidad</a> y la <a href="{OPOSICIONES}legal.php?d=cookies">de cookies</a> de GR Oposiciones.</p>
+
+  <h2 id="cookies">Cookies</h2>
+  <p>Una cookie es un pequeño archivo que una web guarda en tu navegador para recordar algo entre una visita y otra.</p>
+  <h3>En gebrey.es</h3>
+  <p>gebrey.es no usa cookies de publicidad ni de analítica. Solo guarda en tu navegador, si la eliges, la preferencia de tema claro u oscuro, que no sale de tu dispositivo.</p>
+  <h3>Técnicas, en GR Oposiciones</h3>
+  <p>Una cookie de sesión para mantenerte dentro de tu cuenta y la preferencia de tema. Son necesarias para que la web funcione y no se usan para nada más, así que no necesitan tu permiso.</p>
+  <h3>De publicidad, en GR Oposiciones</h3>
+  <p>El plan gratis de GR Oposiciones se financia con anuncios de <strong>Google AdSense</strong>. Proveedores externos, entre ellos Google, usan cookies para mostrar anuncios según las visitas anteriores de una persona a esta web y a otras. Gracias a esas cookies de publicidad, Google y sus socios pueden mostrarte anuncios según tus visitas a esta y a otras webs de internet. Con Premium no hay anuncios.</p>
+  <p>Al entrar por primera vez, en el Espacio Económico Europeo, el Reino Unido y Suiza, verás el <strong>aviso de consentimiento de Google</strong>, donde puedes aceptar, rechazar o elegir para qué fines y con qué proveedores. Si rechazas, los anuncios no se personalizan: se eligen por el contenido de la página y tu ubicación aproximada, y Google puede seguir usando cookies o datos técnicos para limitar las veces que ves un anuncio y prevenir el fraude.</p>
+  <div class="table-wrap"><table>
+    <caption>Cookies de publicidad de Google que puede usar GR Oposiciones</caption>
+    <thead><tr><th scope="col">Cookie</th><th scope="col">De quién</th><th scope="col">Para qué</th><th scope="col">Dura</th></tr></thead>
+    <tbody>{filas}</tbody>
+  </table></div>
+  <p>La lista puede cambiar porque la decide Google. Cómo usa Google la información de las webs que muestran sus anuncios: <a href="https://policies.google.com/technologies/partner-sites?hl=es" rel="noopener">policies.google.com/technologies/partner-sites</a>. Qué cookies usa y para qué: <a href="https://policies.google.com/technologies/cookies?hl=es" rel="noopener">policies.google.com/technologies/cookies</a>.</p>
+
+  <h3>Cómo cambiar tu elección</h3>
+  <ul>
+    <li>En GR Oposiciones, desde el enlace de privacidad del aviso de consentimiento, en cualquier momento.</li>
+    <li>Para quitar los anuncios personalizados de Google en todas las webs: <a href="https://adssettings.google.com/" rel="noopener">Mi centro de anuncios de Google</a>.</li>
+    <li>Para rechazar los de otros proveedores: <a href="https://www.youronlinechoices.com/es/" rel="noopener">youronlinechoices.com</a>.</li>
+    <li>Y desde tu navegador puedes borrar las cookies o bloquearlas; si bloqueas las técnicas, no podrás entrar en tu cuenta.</li>
+  </ul>
+
+  <h2>A quién se comunican los datos</h2>
+  <p>No se venden ni se ceden datos a nadie, salvo obligación legal. Los proveedores que prestan el servicio (el alojamiento, el correo, Stripe para los pagos, GR Gestor para emitir las facturas y Google para las tipografías y los anuncios) solo los tratan para eso. Google Ireland Limited puede tratar datos fuera del Espacio Económico Europeo con las garantías de su <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad</a>.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación y la portabilidad de tus datos, y retirar tu consentimiento cuando quieras, escribiendo a <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>. Si crees que no se han atendido bien, puedes reclamar ante la <a href="https://www.aepd.es/" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+
+  <p>Última actualización: {TODAY_ES}.</p>
+  <p><a class="back" href="index.html">Volver a la portada</a></p>
+</div></main>
+"""
     out += scripts("")
     out += '</body></html>'
     return out
@@ -568,12 +695,12 @@ Sitemap: https://gebrey.es/sitemap.xml
 """
 
 def sitemap():
-    urls = [SITE + "/", SITE + "/legal.html"]
+    urls = [SITE + "/", SITE + "/legal.html", PRIVACIDAD_URL]
     body = "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 def llms():
-    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios conectados entre sí (GR Gestor, GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
+    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en oposiciones.gebrey.es; GR Gestor, GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
              f"Contacto: {PERSON['email']} · {PERSON['phone']} · {PERSON['address'][0]}, {PERSON['address'][1]}"]
     for kind, titulo in (("producto", "Productos"), ("cliente", "Clientes"), ("servicio", "Servicios")):
         lines += ["", f"## {titulo}", ""]
@@ -585,7 +712,7 @@ def llms():
             # solo la inicial, y no en un nombre propio como AppEquipo: VERI*FACTU y GR Gestor se quedan como son
             kicker = p["kicker"] if any(c.isupper() for c in primera[1:]) else p["kicker"][0].lower() + p["kicker"][1:]
             lines.append(f"- {p['name']} ({kicker}): {p.get('llm') or (p['one'] + ' Sitio: ' + site + app)}")
-    lines += ["", "## Páginas", "", "- [Inicio](https://gebrey.es/)", "- [Aviso legal y privacidad](https://gebrey.es/legal.html)"]
+    lines += ["", "## Páginas", "", "- [Inicio](https://gebrey.es/)", "- [Aviso legal](https://gebrey.es/legal.html)", f"- [Política de privacidad y cookies]({PRIVACIDAD_URL})"]
     return "\n".join(lines) + "\n"
 
 HTACCESS = """RewriteEngine On
@@ -638,6 +765,9 @@ def build():
         shutil.copytree(os.path.join(SRC, "assets"), os.path.join(d, "assets"))
     write(os.path.join(DIST, "index.html"), index_page(False))
     write(os.path.join(DIST, "legal.html"), legal_page())
+    write(os.path.join(DIST, "privacidad.html"), privacidad_page())
+    write(os.path.join(DIST, "ads.txt"), ADS_TXT)
+    write(os.path.join(DIST, "app-ads.txt"), APP_ADS_TXT)
     write(os.path.join(DIST, "sorteo-en-regla-privacidad.html"), sorteo_privacy_page())
     write(os.path.join(DIST, "repertorios-scs-privacidad.html"), repertorios_privacy_page())
     write(os.path.join(DIST, "grgestor-plus-privacidad.html"), plus_privacy_page())
@@ -653,6 +783,7 @@ def build():
     # preview (artifact): index sin esqueleto, resto igual
     write(os.path.join(PREV, "index.html"), index_page(True))
     write(os.path.join(PREV, "legal.html"), legal_page())
+    write(os.path.join(PREV, "privacidad.html"), privacidad_page())
     print("ok")
 
 if __name__ == "__main__":
