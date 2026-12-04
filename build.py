@@ -133,40 +133,43 @@ PROJECTS = [
         shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
         slug="grgestor", name="GR Gestor", color="var(--c-grgestor)", kind="producto",
-        kicker="Facturación con VERI*FACTU para autónomos y gestorías",
-        one="Facturas lacradas con VERI*FACTU que se escriben en una frase desde el móvil, lo que es de Hacienda apartado en su sobre y la gestoría viéndolo todo al momento.",
+        kicker="Facturación con VERI*FACTU para autónomos y asesorías",
+        one="Facturas lacradas con VERI*FACTU que se escriben en una frase desde el móvil, lo que es de Hacienda apartado en su sobre y tu asesoría viéndolo todo al momento.",
         url="https://grgestor.es", link="Entrar en grgestor.es",
         url2="https://grgestor.es/app/demo/autonomo", link2="Probar la demo",
-        schema='{"@type":"SoftwareApplication","name":"GR Gestor","applicationCategory":"FinanceApplication","operatingSystem":"Android, Web","url":"https://grgestor.es","description":"App de facturación con VERI*FACTU para autónomos y micropymes: facturas escritas en una frase, el IVA y el IRPF apartados en sobres y conexión con su gestoría, que trabaja con GR Gestor Despacho.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis hasta 3 facturas al mes"},{"@type":"Offer","price":"5.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al mes, impuestos incluidos"},{"@type":"Offer","price":"60.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al año, impuestos incluidos"},{"@type":"Offer","price":"3.99","priceCurrency":"EUR","description":"GR Gestor Despacho, para gestorías: por cliente conectado y mes, impuestos incluidos (2,99 € del 51 al 200 y 1,99 € desde el 201)"}]}',
+        schema='{"@type":"SoftwareApplication","name":"GR Gestor","applicationCategory":"FinanceApplication","operatingSystem":"Android, Web","url":"https://grgestor.es","description":"App de facturación con VERI*FACTU para autónomos y micropymes: facturas escritas en una frase, el IVA y el IRPF apartados en sobres y conexión con su asesoría fiscal, que lleva sus cuentas desde su despacho.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis hasta 3 facturas al mes"},{"@type":"Offer","price":"5.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al mes, impuestos incluidos"},{"@type":"Offer","price":"59.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al año, impuestos incluidos"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Asesorías fiscales: por cliente conectado y mes, impuestos incluidos, sin tramos ni cuota; el cliente tiene la app gratis"}]}',
         shot=site_shot("grgestor", "GR Gestor")),
     dict(
         slug="grgestorplus", name="GR Gestor Plus", color="var(--c-grgestorplus)", kind="producto",
-        kicker="La app del negocio, su equipo y su gestoría, pronto en Google Play",
+        kicker="La app del negocio, su equipo, su asesoría y su gestoría, pronto en Google Play",
         one="Presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, fichajes que nadie puede retocar, nóminas firmadas desde el móvil y las cartas de Hacienda explicadas. Gratis con anuncios o por módulos: se paga solo lo que se usa.",
         # hasta que esté en Google Play, su demo en la web: como administrador y como empleado
         url="https://plus.grgestor.es/app/demo/administrador", link="Probar la demo",
         url2="https://plus.grgestor.es/app/demo/empleado", link2="Probar como empleado",
-        llm="La súper app de la familia GR Gestor para negocios (autónomos y empresas), sus empleados y su gestoría: "
+        llm="La súper app de la familia GR Gestor para negocios (autónomos y empresas), sus empleados, su asesoría fiscal y su gestoría: "
             "presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, gastos con la foto del ticket, el trimestre, "
             "escáner y herramientas PDF, cartas de la Administración explicadas con su plazo, fichajes (también sin cobertura), cuadrante, "
             "ausencias, nóminas que se firman y el registro para la Inspección. Lo que lee con IA (tickets, cartas, facturas dictadas) lo lee con la clave "
-            "de IA de cada negocio o gestoría (por defecto, Google Gemini, gratis desde Google AI Studio). Android y web; pendiente de publicar en Google Play. "
+            "de IA de cada negocio o despacho (por defecto, Google Gemini, gratis desde Google AI Studio). Android y web; pendiente de publicar en Google Play. "
             "Precios con impuestos incluidos: gratis con anuncios (3 facturas al mes y hasta 3 personas); Cuentas 6,99 € al mes por negocio; "
             "Papeles 6,99 € al mes por negocio; Equipo 1,39 € por persona y mes, el mismo para todas; "
-            "gestorías: 3,99 € por persona del despacho y, si incluyen a sus clientes, 3,99 € por cliente (2,99 € del 51 al 200 y 1,99 € desde el 201) "
-            "y Equipo para sus empleados. Al año, un 15 % menos. Privacidad: https://grgestor.es/plus-privacidad.html. "
+            "al año, un 15 % menos. Cada negocio conecta su asesoría fiscal y su gestoría, y cada una ve solo lo suyo: la asesoría fiscal "
+            "paga 6,99 € por cliente y mes y lleva sus Cuentas (el cliente ya no las paga); la gestoría paga 6,99 € por cliente y módulo, "
+            "Fichajes y Papeles (13,98 € con los dos; el cliente ya no paga Papeles). Sin cuota del despacho, sin tramos ni límites, y 60 días gratis. "
+            "Privacidad: https://grgestor.es/plus-privacidad.html. "
             "Demo sin cuenta: https://plus.grgestor.es/app/demo/administrador; como empleado: https://plus.grgestor.es/app/demo/empleado",
         schema='{"@type":"SoftwareApplication","name":"GR Gestor Plus","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web",'
-               '"description":"La app de la familia GR Gestor para negocios, sus empleados y su gestoría: presupuestos, facturas con QR tributario, gastos, el trimestre, escáner y PDF, cartas de la Administración explicadas, fichajes, cuadrante, ausencias y nóminas firmadas. Gratis con anuncios o por módulos.",'
+               '"description":"La app de la familia GR Gestor para negocios, sus empleados, su asesoría fiscal y su gestoría: presupuestos, facturas con QR tributario, gastos, el trimestre, escáner y PDF, cartas de la Administración explicadas, fichajes, cuadrante, ausencias y nóminas firmadas. Gratis con anuncios o por módulos.",'
                '"author":{"@id":"' + ORG + '"},"offers":['
                '{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 facturas al mes y hasta 3 personas"},'
                '{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Cuentas: presupuestos, facturas con QR tributario, gastos y trimestre; al mes por negocio, impuestos incluidos"},'
                '{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Papeles: escáner, PDF, cartas explicadas y trámites; al mes por negocio, impuestos incluidos"},'
                '{"@type":"Offer","price":"1.39","priceCurrency":"EUR","description":"Equipo: fichajes, cuadrante, ausencias y documentos firmados; por persona y mes, impuestos incluidos, el mismo para todas"},'
-               '{"@type":"Offer","price":"3.99","priceCurrency":"EUR","description":"Gestorías: por persona del despacho y mes, impuestos incluidos; clientes incluidos desde 1,99 €"}]}',
-        # la app de verdad, grabada en su demo (record-plus.js): la gestoría en el portátil y la empresa en el móvil
+               '{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Asesoría fiscal: por cliente y mes, impuestos incluidos, sin tramos ni cuota del despacho"},'
+               '{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Gestoría: por cliente y módulo (Fichajes o Papeles) y mes, impuestos incluidos, sin tramos ni cuota del despacho"}]}',
+        # la app de verdad, grabada en su demo (record-plus.js): el despacho en el portátil y la empresa en el móvil
         shot=video_shot("assets/video/grgestorplus-portatil", "assets/video/grgestorplus-movil",
-                        "Vídeo de GR Gestor Plus en el portátil: la gestoría repasa su cartera, entra en un cliente, mira su cuadrante y sus cuentas",
+                        "Vídeo de GR Gestor Plus en el portátil: el despacho repasa su cartera, entra en un cliente, mira su cuadrante y sus cuentas",
                         "Vídeo de GR Gestor Plus en el móvil: la empresa repasa lo pendiente, sus cuentas, sus papeles y quién trabaja hoy")),
     dict(
         slug="grfichajes", name="GR Fichajes", color="var(--c-jornada)", kind="producto",
@@ -325,9 +328,9 @@ ABOUT = f"""    <div class="about" id="nosotros" aria-labelledby="t-nosotros">
           <p>GR Oposiciones no es una web oficial ni actúa en nombre de ninguna Administración: las convocatorias, los temarios y las fechas se consultan siempre en el boletín oficial de cada una.</p>
         </article>
         <article>
-          <h3>Para negocios y gestorías</h3>
+          <h3>Para negocios, asesorías y gestorías</h3>
           <p>GR Gestor hace facturas con VERI*FACTU, el sistema de Hacienda para que cada factura quede registrada sin poder retocarse, y aparta lo que es de Hacienda (el IVA o el IGIC y el IRPF) para que el trimestre no pille por sorpresa. GR Fichajes lleva el registro de jornada, obligatorio para todas las empresas desde 2019: cada fichaje queda sellado en una cadena que nadie puede alterar después, y la gestoría recibe las horas del mes para las nóminas.</p>
-          <p>Todos funcionan solos y se conectan entre sí cuando hace falta. Cada uno tiene su demo sin cuenta y su precio publicado, con los impuestos incluidos.</p>
+          <p>Todos funcionan solos y se conectan entre sí cuando hace falta. La asesoría fiscal y la gestoría llevan a sus clientes desde la misma app, cada una con lo suyo, por 6,99 € al mes por cliente (la gestoría, por cliente y módulo). Cada uno tiene su demo sin cuenta y su precio publicado, con los impuestos incluidos.</p>
         </article>
         <article>
           <h3>Cómo trabajamos</h3>
