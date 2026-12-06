@@ -1,6 +1,6 @@
 # gebrey.es
 
-Web de GEBREY: una sola página con los productos (GR Oposiciones, el primero, con su destacado en la portada y en la cabecera; GR Gestor; GR Gestor Plus; GR Fichajes, el registro de jornada de la familia GR Gestor; Citras; ViaConextaHub, y las Apps para Android), un cliente (Marnin: su web la hicimos nosotros y su portal del empleado funciona con AppEquipo; no es un producto de GEBREY) y el servicio de Web y hosting, con un texto propio al final («Qué hacemos y cómo»), más el aviso legal (`legal.html`), la política de privacidad y cookies (`privacidad.html`, con las cookies de publicidad de Google AdSense de GR Oposiciones), `ads.txt` y `app-ads.txt`, la página de gracias y `presupuesto.php` (el formulario de presupuesto, una frase con huecos, que manda el correo a hola@gebrey.es desde el propio hosting). Cada producto con demo sin cuenta la enlaza («Probar la demo»). El nombre del titular solo aparece en el aviso legal.
+Web de GEBREY: una sola página con los productos (GR Oposiciones, el primero, con su destacado en la portada y en la cabecera; GR Gestor Plus, la app de la empresa, su asesoría fiscal y su gestoría, con su web en grgestor.es; GR Fichajes, el registro de jornada de la familia GR Gestor, aparte; Citras; ViaConextaHub, y las Apps para Android), un cliente (Marnin: su web la hicimos nosotros y su portal del empleado funciona con AppEquipo; no es un producto de GEBREY) y el servicio de Web y hosting, con un texto propio al final («Qué hacemos y cómo»), más el aviso legal (`legal.html`), la política de privacidad y cookies (`privacidad.html`, con las cookies de publicidad de Google AdSense de GR Oposiciones), `ads.txt` y `app-ads.txt`, la página de gracias y `presupuesto.php` (el formulario de presupuesto, una frase con huecos, que manda el correo a hola@gebrey.es desde el propio hosting). Cada producto con demo sin cuenta la enlaza («Probar la demo»). El nombre del titular solo aparece en el aviso legal.
 
 ## Estructura
 
@@ -24,7 +24,7 @@ Los secretos del workflow (`FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`) están en Set
 
 ## Comprobar las demos
 
-El workflow **Comprobar las demos** abre desde fuera la demo sin cuenta de cada proyecto que enlaza la web (ViaConextaHub, AppEquipo, Citras, GR Fichajes y su página de precios, GR Gestor, GR Gestor Despacho y GR Gestor Plus) y dice si responde. Para las que tienen interruptor (GR Gestor y GR Gestor Plus), dice además si está abierta. No cambia nada.
+El workflow **Comprobar las demos** abre desde fuera la demo sin cuenta de cada proyecto que enlaza la web (ViaConextaHub, AppEquipo, Citras, GR Fichajes y su página de precios, y GR Gestor Plus: su web y sus demos de la empresa, la asesoría fiscal, la gestoría y el empleado) y dice si responde. Para la que tiene interruptor (GR Gestor Plus), dice además si está abierta. Falla también si gebrey.es enlaza todavía la GR Gestor de antes (la app de solo facturar, retirada). No cambia nada.
 
 ## Google AdSense
 

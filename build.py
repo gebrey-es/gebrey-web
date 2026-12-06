@@ -132,20 +132,13 @@ PROJECTS = [
         schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes oficiales: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"}]}',
         shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
-        slug="grgestor", name="GR Gestor", color="var(--c-grgestor)", kind="producto",
-        kicker="Facturación con VERI*FACTU para autónomos y asesorías",
-        one="Facturas lacradas con VERI*FACTU que se escriben en una frase desde el móvil, lo que es de Hacienda apartado en su sobre y tu asesoría viéndolo todo al momento.",
-        url="https://grgestor.es", link="Entrar en grgestor.es",
-        url2="https://grgestor.es/app/demo/autonomo", link2="Probar la demo",
-        schema='{"@type":"SoftwareApplication","name":"GR Gestor","applicationCategory":"FinanceApplication","operatingSystem":"Android, Web","url":"https://grgestor.es","description":"App de facturación con VERI*FACTU para autónomos y micropymes: facturas escritas en una frase, el IVA y el IRPF apartados en sobres y conexión con su asesoría fiscal, que lleva sus cuentas desde su despacho.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis hasta 3 facturas al mes"},{"@type":"Offer","price":"5.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al mes, impuestos incluidos"},{"@type":"Offer","price":"59.99","priceCurrency":"EUR","description":"Facturas ilimitadas, al año, impuestos incluidos"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Asesorías fiscales: por cliente conectado y mes, impuestos incluidos, sin tramos ni cuota; el cliente tiene la app gratis"}]}',
-        shot=site_shot("grgestor", "GR Gestor")),
-    dict(
         slug="grgestorplus", name="GR Gestor Plus", color="var(--c-grgestorplus)", kind="producto",
-        kicker="La app del negocio, su equipo, su asesoría y su gestoría, pronto en Google Play",
-        one="Presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, fichajes que nadie puede retocar, nóminas firmadas desde el móvil y las cartas de Hacienda explicadas. Gratis con anuncios o por módulos: se paga solo lo que se usa.",
-        # hasta que esté en Google Play, su demo en la web: como administrador y como empleado
-        url="https://plus.grgestor.es/app/demo/administrador", link="Probar la demo",
-        url2="https://plus.grgestor.es/app/demo/empleado", link2="Probar como empleado",
+        kicker="Una app para la empresa, su asesoría fiscal y su gestoría, pronto en Google Play",
+        one="La empresa hace sus presupuestos y sus facturas con QR tributario, guarda sus papeles y lleva los fichajes de su equipo. Su asesoría fiscal entra a llevar sus cuentas y su gestoría, sus papeles y su plantilla, cada una solo con lo suyo. Gratis con anuncios o por módulos: se paga solo lo que se usa.",
+        # Su web es grgestor.es, que ya solo la presenta a ella (y a GR Fichajes aparte): GR Gestor, la app de solo
+        # facturar, se ha retirado y sus cuentas pasan a GR Gestor Plus. Hasta que esté en Google Play, su demo en la web.
+        url="https://grgestor.es/", link="Entrar en grgestor.es",
+        url2="https://plus.grgestor.es/app/demo/administrador", link2="Probar la demo",
         llm="La súper app de la familia GR Gestor para negocios (autónomos y empresas), sus empleados, su asesoría fiscal y su gestoría: "
             "presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, gastos con la foto del ticket, el trimestre, "
             "escáner y herramientas PDF, cartas de la Administración explicadas con su plazo, fichajes (también sin cobertura), cuadrante, "
@@ -156,10 +149,12 @@ PROJECTS = [
             "al año, un 15 % menos. Cada negocio conecta su asesoría fiscal y su gestoría, y cada una ve solo lo suyo: la asesoría fiscal "
             "paga 6,99 € por cliente y mes y lleva sus Cuentas (el cliente ya no las paga); la gestoría paga 6,99 € por cliente y módulo, "
             "Fichajes y Papeles (13,98 € con los dos; el cliente ya no paga Papeles). Sin cuota del despacho, sin tramos ni límites, y 60 días gratis. "
-            "Privacidad: https://grgestor.es/plus-privacidad.html. "
-            "Demo sin cuenta: https://plus.grgestor.es/app/demo/administrador; como empleado: https://plus.grgestor.es/app/demo/empleado",
-        schema='{"@type":"SoftwareApplication","name":"GR Gestor Plus","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web",'
-               '"description":"La app de la familia GR Gestor para negocios, sus empleados, su asesoría fiscal y su gestoría: presupuestos, facturas con QR tributario, gastos, el trimestre, escáner y PDF, cartas de la Administración explicadas, fichajes, cuadrante, ausencias y nóminas firmadas. Gratis con anuncios o por módulos.",'
+            "GR Gestor, la app de solo facturar de antes, se ha retirado: sus cuentas pasan a GR Gestor Plus. "
+            "Web: https://grgestor.es. Privacidad: https://grgestor.es/plus-privacidad.html. "
+            "Demo sin cuenta: como la empresa, https://plus.grgestor.es/app/demo/administrador; como asesoría fiscal, https://plus.grgestor.es/app/demo/asesoria; "
+            "como gestoría, https://plus.grgestor.es/app/demo/gestoria; como empleado, https://plus.grgestor.es/app/demo/empleado",
+        schema='{"@type":"SoftwareApplication","name":"GR Gestor Plus","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","url":"https://grgestor.es/",'
+               '"description":"La app de la familia GR Gestor para la empresa, sus empleados, su asesoría fiscal y su gestoría, cada una con lo suyo: presupuestos, facturas con QR tributario, gastos, el trimestre, escáner y PDF, cartas de la Administración explicadas, fichajes, cuadrante, ausencias y nóminas firmadas. Gratis con anuncios o por módulos.",'
                '"author":{"@id":"' + ORG + '"},"offers":['
                '{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 facturas al mes y hasta 3 personas"},'
                '{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Cuentas: presupuestos, facturas con QR tributario, gastos y trimestre; al mes por negocio, impuestos incluidos"},'
@@ -174,10 +169,10 @@ PROJECTS = [
     dict(
         slug="grfichajes", name="GR Fichajes", color="var(--c-jornada)", kind="producto",
         kicker="El registro de jornada de la familia GR Gestor, pronto en Google Play",
-        # La app de control horario de la familia (es.grgestor.fichajes, de S-per-App), aparte de GR Gestor (que desde el
-        # 18-11-2026 ya no lleva la jornada); su web y su demo están en plus.grgestor.es/fichajes. AppEquipo no es de la
-        # familia. Su precio (con los impuestos incluidos, por debajo de lo que cobra la competencia sin ellos) es el de
-        # FICHAJES_SOLO en App-Factura.
+        # La app de control horario de la familia (es.grgestor.fichajes, de S-per-App), aparte de GR Gestor Plus (que la
+        # lleva en su módulo Equipo); su web y su demo están en plus.grgestor.es/fichajes y su página de precios, en
+        # grgestor.es/fichajes.html. AppEquipo no es de la familia. Su precio (con los impuestos incluidos, por debajo de
+        # lo que cobra la competencia sin ellos) es el de FICHAJES_SOLO en App-Factura.
         one="El equipo ficha desde el móvil (también sin cobertura), cada fichaje queda sellado y la gestoría recibe las horas de cada mes, listas para las nóminas. Gratis hasta 3 personas; sin anuncios, 1,39 € por persona y mes, impuestos incluidos y sin cuota de empresa.",
         url="https://grgestor.es/fichajes.html", link="Ver precios",
         url2="https://plus.grgestor.es/fichajes/demo/encargado", link2="Probar la demo",
@@ -329,8 +324,8 @@ ABOUT = f"""    <div class="about" id="nosotros" aria-labelledby="t-nosotros">
         </article>
         <article>
           <h3>Para negocios, asesorías y gestorías</h3>
-          <p>GR Gestor hace facturas con VERI*FACTU, el sistema de Hacienda para que cada factura quede registrada sin poder retocarse, y aparta lo que es de Hacienda (el IVA o el IGIC y el IRPF) para que el trimestre no pille por sorpresa. GR Fichajes lleva el registro de jornada, obligatorio para todas las empresas desde 2019: cada fichaje queda sellado en una cadena que nadie puede alterar después, y la gestoría recibe las horas del mes para las nóminas.</p>
-          <p>Todos funcionan solos y se conectan entre sí cuando hace falta. La asesoría fiscal y la gestoría llevan a sus clientes desde la misma app, cada una con lo suyo, por 6,99 € al mes por cliente (la gestoría, por cliente y módulo). Cada uno tiene su demo sin cuenta y su precio publicado, con los impuestos incluidos.</p>
+          <p>GR Gestor Plus es una sola app para la empresa, su asesoría fiscal y su gestoría. La empresa lo lleva todo desde el móvil: presupuestos, facturas con su QR tributario, gastos, el trimestre, sus papeles y el registro de jornada de su equipo, obligatorio para todas las empresas desde 2019, en el que cada fichaje queda sellado en una cadena que nadie puede alterar después. Su asesoría fiscal entra a llevar sus cuentas y su gestoría, sus papeles y su plantilla, con las horas del mes listas para las nóminas: cada una ve solo lo suyo.</p>
+          <p>Se usa gratis, con anuncios, o por módulos sin ellos, y la asesoría fiscal y la gestoría pagan 6,99&nbsp;€ al mes por cliente (la gestoría, por cliente y módulo). Para quien solo necesita fichar está GR Fichajes, el registro de jornada de la familia, aparte. Cada uno tiene su demo sin cuenta y su precio publicado, con los impuestos incluidos.</p>
         </article>
         <article>
           <h3>Cómo trabajamos</h3>
@@ -384,7 +379,7 @@ def index_page(preview=False):
     extra = f'<script type="application/ld+json">{schema}</script>'
     extra += f'<meta name="google-adsense-account" content="{ADSENSE}">'
     out = head("GEBREY — software y web desde Tenerife",
-               "GR Oposiciones, test de oposiciones con las preguntas oficiales; GR Gestor, la facturación con VERI*FACTU; GR Fichajes, el registro de jornada, y más.",
+               "GR Oposiciones, test de oposiciones con las preguntas oficiales; GR Gestor Plus, para la empresa, su asesoría y su gestoría; GR Fichajes, para fichar, y más.",
                SITE + "/", "assets/css/site.css", extra, preview)
     out += header(home)
     out += f'''
@@ -443,7 +438,7 @@ def legal_page():
   <h2>Titular</h2>
   <p>{PERSON["name"]} (GEBREY). NIF 07.979.288-J. Domicilio: {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>. Teléfono: {PERSON["phone"]}.</p>
   <h2>Qué es este sitio</h2>
-  <p>gebrey.es presenta los productos que desarrolla su titular, como <a href="{OPOSICIONES}">GR Oposiciones</a> (oposiciones.gebrey.es), GR Gestor o GR Fichajes, y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto tiene sus propias condiciones; cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
+  <p>gebrey.es presenta los productos que desarrolla su titular, como <a href="{OPOSICIONES}">GR Oposiciones</a> (oposiciones.gebrey.es), GR Gestor Plus o GR Fichajes, y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto tiene sus propias condiciones; cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
   <p>GR Oposiciones es un servicio privado para practicar: no es una web oficial ni actúa en nombre de ninguna Administración.</p>
   <h2>Condiciones de uso</h2>
   <p>El uso de gebrey.es es libre y gratuito. Quien lo usa se compromete a hacerlo de buena fe y sin dañar el sitio ni a terceros. La información se ofrece con cuidado, pero puede cambiar sin aviso; los precios y condiciones válidos son los que figuran en la web de cada producto en el momento de contratarlo.</p>
@@ -516,7 +511,7 @@ def privacidad_page():
   </ul>
 
   <h2>A quién se comunican los datos</h2>
-  <p>No se venden ni se ceden datos a nadie, salvo obligación legal. Los proveedores que prestan el servicio (el alojamiento, el correo, Stripe para los pagos, GR Gestor para emitir las facturas y Google para las tipografías y los anuncios) solo los tratan para eso. Google Ireland Limited puede tratar datos fuera del Espacio Económico Europeo con las garantías de su <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad</a>.</p>
+  <p>No se venden ni se ceden datos a nadie, salvo obligación legal. Los proveedores que prestan el servicio (el alojamiento, el correo, Stripe para los pagos, GR Gestor Plus para emitir las facturas y Google para las tipografías y los anuncios) solo los tratan para eso. Google Ireland Limited puede tratar datos fuera del Espacio Económico Europeo con las garantías de su <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad</a>.</p>
 
   <h2>Tus derechos</h2>
   <p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación y la portabilidad de tus datos, y retirar tu consentimiento cuando quieras, escribiendo a <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>. Si crees que no se han atendido bien, puedes reclamar ante la <a href="https://www.aepd.es/" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
@@ -703,7 +698,7 @@ def sitemap():
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 def llms():
-    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en oposiciones.gebrey.es; GR Gestor, GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
+    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en oposiciones.gebrey.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
              f"Contacto: {PERSON['email']} · {PERSON['phone']} · {PERSON['address'][0]}, {PERSON['address'][1]}"]
     for kind, titulo in (("producto", "Productos"), ("cliente", "Clientes"), ("servicio", "Servicios")):
         lines += ["", f"## {titulo}", ""]
