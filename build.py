@@ -63,7 +63,7 @@ PLAY_SORTEO = "https://play.google.com/store/apps/details?id=es.gebrey.sorteoenr
 PLAY_REPERTORIOS = "https://play.google.com/store/apps/details?id=es.gebrey.repertorioposicion"
 
 def links(p):
-    """La fila de botones de una escena; vacía si el proyecto aún no tiene enlace (apps sin publicar)."""
+    """La fila de botones de una escena; vacía si el proyecto no tiene enlace."""
     if not p.get("url"):
         return ""
     a = f'<a class="s-link" href="{p["url"]}"{" rel=\"noopener\"" if p["url"].startswith("http") else ""}{" data-quote" if p.get("quote") else ""}>{p["link"]}</a>'
@@ -199,17 +199,26 @@ PROJECTS = [
         shot=site_shot("viaconextahub", "ViaConextaHub")),
     dict(
         slug="apps", name="Apps", color="var(--c-apps)", kind="producto",
-        kicker="Apps para Android, pronto en Google Play",
-        one="Sorteo en Regla: sorteos con bases legales y acta, por lista o con un QR al que la gente se apunta desde el móvil. Repertorios Oposiciones: las preguntas de los repertorios oficiales, para practicar. Gratis, con anuncios.",
-        # sin enlaces hasta que salgan de la prueba cerrada: PLAY_SORTEO y PLAY_REPERTORIOS serán sus fichas (url/link y url2/link2)
-        url=None, link=None,
-        llm=f"Sorteo en Regla (sorteos con bases legales y acta, por lista o con código QR; Android, gratis con anuncios; en pruebas, pendiente de publicar en Google Play): Privacidad {SITE}/sorteo-en-regla-privacidad.html. "
-            f"Repertorios Oposiciones (practicar con las preguntas de los repertorios oficiales de oposiciones; Android, gratis con anuncios y suscripción opcional sin anuncios; en pruebas, pendiente de publicar en Google Play): Privacidad {SITE}/repertorios-scs-privacidad.html",
-        schema='{"@type":"SoftwareApplication","name":"Sorteo en Regla","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","description":"App para hacer sorteos con bases legales y acta: pegando una lista de nombres o con un código QR al que la gente se apunta desde su móvil. Gratuita, con anuncios.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},'
-               '{"@type":"SoftwareApplication","name":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","description":"App para practicar con las preguntas de los repertorios oficiales de oposiciones, con la explicación de cada respuesta. Gratuita con anuncios; una suscripción mensual opcional los quita.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"2.99","priceCurrency":"EUR","description":"Suscripción mensual sin anuncios"}]}',
-        # dos móviles: la interfaz real de Sorteo en Regla haciendo un sorteo y el pase de pantallas de Repertorios (record-apps.js)
+        kicker="Apps para Android, ya en Google Play",
+        # El párrafo va corto a propósito: los nombres ya salen en los botones y encima de cada móvil, y con los dos botones
+        # apilados la escena no cabría en un móvil (lo que queda por debajo de la pantalla no llega a verse: las escenas son
+        # sticky y la siguiente las tapa). Si se alarga, el segundo botón deja de verse en los móviles pequeños.
+        one="Sorteos con bases legales y acta, y test de oposiciones con las preguntas oficiales. Gratis, con anuncios.",
+        # Las dos ya están en Google Play: cada botón lleva a la ficha de su app. GR Oposiciones · Test (es.gebrey.repertorioposicion,
+        # solo en España) es la app que se llamaba Repertorios Oposiciones; no es la web GR Oposiciones de la primera escena.
+        url=PLAY_SORTEO, link="Descargar Sorteo en Regla",
+        url2=PLAY_REPERTORIOS, link2="Descargar GR Oposiciones&nbsp;·&nbsp;Test",
+        llm=f"Sorteo en Regla (sorteos con bases legales y acta, por lista o con código QR; Android, gratis con anuncios). Google Play: {PLAY_SORTEO}. Privacidad: {SITE}/sorteo-en-regla-privacidad.html. "
+            # su privacidad, la que enlaza su ficha de Google Play desde la 1.4.0: la de www.groposiciones.es
+            f"GR Oposiciones · Test, antes Repertorios Oposiciones (practicar con las preguntas de los repertorios oficiales de oposiciones; Android, solo en España, gratis con anuncios y suscripción opcional sin anuncios). Google Play: {PLAY_REPERTORIOS}. Privacidad: https://www.groposiciones.es/legal.php?d=privacidad",
+        schema='{"@type":"SoftwareApplication","name":"Sorteo en Regla","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","url":"' + PLAY_SORTEO + '","description":"App para hacer sorteos con bases legales y acta: pegando una lista de nombres o con un código QR al que la gente se apunta desde su móvil. Gratuita, con anuncios.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},'
+               '{"@type":"SoftwareApplication","name":"GR Oposiciones · Test","alternateName":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","url":"' + PLAY_REPERTORIOS + '","countriesSupported":"ES","description":"App para practicar con las preguntas de los repertorios oficiales de oposiciones. Gratuita con anuncios; una suscripción mensual opcional los quita.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"2.99","priceCurrency":"EUR","description":"Suscripción mensual sin anuncios"}]}',
+        # dos móviles: la interfaz real de Sorteo en Regla haciendo un sorteo y el pase de pantallas de GR Oposiciones · Test
+        # (record-apps.js; su vídeo sigue siendo repertorios-movil). Ese pase es de la 1.3 (solo el SCS, con el temario dentro);
+        # desde la 1.4 la app es solo test y el temario está en la web, así que la etiqueta no lo nombra. Hay que volver a montarlo
+        # con las capturas de la ficha de ahora (--fichas).
         shot=apps_shot([("sorteoenregla", "Sorteo en Regla", "Vídeo de Sorteo en Regla: la lista de participantes, el sorteo con los nombres girando, el ganador con confeti y el acta"),
-                        ("repertorios", "Repertorios Oposiciones", "Pantallas de Repertorios Oposiciones: inicio, temario con la explicación de cada tema, test y repaso")])),
+                        ("repertorios", "GR Oposiciones · Test", "Pantallas de GR Oposiciones · Test: inicio, test y repaso")])),
     dict(
         slug="marnin", name="Marnin", color="var(--c-marnin)", kind="cliente",
         kicker="Su web, y su portal del empleado con AppEquipo",
@@ -565,8 +574,10 @@ def sorteo_privacy_page():
     out += '</body></html>'
     return out
 
-# ---------- política de privacidad de la app Repertorios Oposiciones ----------
-# La enlaza la ficha de Google Play; no sale en la portada.
+# ---------- política de privacidad de la app Repertorios Oposiciones (hoy GR Oposiciones · Test) ----------
+# La enlaza la app desde Cuenta («Política de privacidad»); no sale en la portada. La ficha de Google Play la enlazó hasta
+# la 1.4.0: desde entonces usa la de www.groposiciones.es. El texto es de antes de la 1.4 (nombre antiguo y sin la cuenta
+# de la web): actualizarla o sustituirla lo decide el titular.
 REPERTORIOS_URL = SITE + "/repertorios-scs-privacidad.html"
 
 def repertorios_privacy_page():
