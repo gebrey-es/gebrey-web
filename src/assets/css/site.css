@@ -18,7 +18,6 @@
   --c-vch: #ff5a47;             /* ViaConextaHub: coral tajinaste */
   --c-appequipo: #c6e85a;       /* AppEquipo: lima */
   --c-citras: #3fc1b0;          /* Citras: verde atlántico */
-  --c-grgestor: #e8ac4a;        /* GR Gestor: ámbar malvasía */
   --c-grgestorplus: #f2d24b;    /* GR Gestor Plus: el oro del «Plus» */
   --c-marnin: #4fa8ff;          /* Marnin: azul atlántico */
   --c-apps: #ff86c8;            /* Apps: rosa */
@@ -59,7 +58,6 @@
     --c-vch: #d6301f;
     --c-appequipo: #4d7f0a;
     --c-citras: #137e71;
-    --c-grgestor: #935c00;
     --c-grgestorplus: #786000;
     --c-marnin: #1b6fd0;
     --c-apps: #c4177a;
@@ -82,7 +80,6 @@
   --c-vch: #d6301f;
   --c-appequipo: #4d7f0a;
   --c-citras: #137e71;
-  --c-grgestor: #935c00;
   --c-grgestorplus: #786000;
   --c-marnin: #1b6fd0;
   --c-apps: #c4177a;
@@ -347,7 +344,7 @@ html.motion .index-g { opacity: 0; animation: fade 0.8s var(--ease-out) forwards
 .shot .rows { display: grid; gap: .9em; align-content: start; }
 .shot .price { color: var(--ink); font-weight: 600; opacity: var(--sp); }
 
-/* pantallas con vídeo (AppEquipo y los recorridos por cada web): portátil a pantalla completa y móvil asomando */
+/* pantallas con vídeo (los recorridos por cada web y las apps grabadas en su demo): portátil a pantalla completa y móvil asomando */
 .shot.video { padding: 0; display: block; background: color-mix(in oklab, var(--bg-2) 80%, var(--c)); }
 .shot.video .lap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--sp); }
 .shot.video .phone {
@@ -364,7 +361,7 @@ html.motion .index-g { opacity: 0; animation: fade 0.8s var(--ease-out) forwards
 .shot.video.apps .cap { font-size: .68em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); white-space: nowrap; opacity: var(--sp); transform: translateY(calc((1 - var(--sp)) * 1em)); }
 .shot.video.apps .phone { position: static; width: 100%; aspect-ratio: 9 / 16; border-radius: 1.7em; transform: translateY(calc((1 - var(--sp)) * 18%)); }
 
-/* Jornada: del fichaje en AppEquipo a las variables del mes en GR Gestor */
+/* Jornada: del fichaje en GR Fichajes a las variables del mes para la gestoría */
 .shot.flujo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 6%; }
 .shot.flujo .pasos { display: grid; gap: .45em; align-content: center; }
 .shot.flujo .paso { display: grid; gap: .3em; justify-items: start; opacity: var(--sp); transform: translateX(calc((1 - var(--sp)) * -1em)); }
