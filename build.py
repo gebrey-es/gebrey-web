@@ -32,7 +32,7 @@ PERSON = dict(
 )
 ORG = "https://gebrey.es/#org"
 INDEXNOW_KEY = "bf8285b213157c518309b0364a3946ae"
-# Google AdSense (anuncios de GR Oposiciones en oposiciones.gebrey.es) y AdMob (las apps de Android): sus ads.txt
+# Google AdSense (anuncios de GR Oposiciones en www.groposiciones.es) y AdMob (las apps de Android): sus ads.txt
 # van en la raíz de gebrey.es. La portada lleva además la etiqueta de la cuenta de AdSense, que Google usa para
 # comprobar el sitio; gebrey.es no carga anuncios.
 ADSENSE = "ca-pub-8432371485934419"
@@ -58,10 +58,9 @@ def video_shot(lap, mob, lap_label, mob_label, local=True):
     return (f'<div class="shot video">\n  {tag("lap", lap, lap_label, 0)}\n'
             f'  <div class="phone pc" style="--i:3">{tag("mob", mob, mob_label, 3)}</div>\n</div>')
 
-OPOSICIONES = "https://oposiciones.gebrey.es/"
-# Desde el 3/12/2026 la web de GR Oposiciones está en www.groposiciones.es (en oposiciones.gebrey.es solo redirige la portada).
-# De momento la usa la política de privacidad; el resto del sitio sigue con OPOSICIONES.
+# Desde el 3/12/2026 la web de GR Oposiciones está en www.groposiciones.es (oposiciones.gebrey.es redirige allí).
 GROPOSICIONES = "https://www.groposiciones.es/"
+OPOSICIONES = GROPOSICIONES
 PLAY_SORTEO = "https://play.google.com/store/apps/details?id=es.gebrey.sorteoenregla"
 PLAY_REPERTORIOS = "https://play.google.com/store/apps/details?id=es.gebrey.repertorioposicion"
 
@@ -120,13 +119,13 @@ SHOT_WEB = """<div class="shot web" aria-hidden="true">
 </div>"""
 
 PROJECTS = [
-    # La web de GR Oposiciones (oposiciones.gebrey.es) va la primera: es el contenido que más gente usa
+    # La web de GR Oposiciones (www.groposiciones.es) va la primera: es el contenido que más gente usa
     # (y el que mira Google al revisar gebrey.es para AdSense). Su recorrido lo graba record.js.
     dict(
         slug="oposiciones", name="GR Oposiciones", color="var(--c-oposiciones)", kind="producto",
         kicker="Test de oposiciones con las preguntas oficiales",
         one="Practica con las preguntas de los repertorios y exámenes oficiales de más de cien oposiciones, con todas las del Servicio Canario de la Salud: test corregidos al momento, simulacros con tiempo y penalización, repaso de lo que fallas y estadísticas de tu avance. Gratis para empezar, en el ordenador y en el móvil.",
-        url=OPOSICIONES, link="Entrar en oposiciones.gebrey.es",
+        url=OPOSICIONES, link="Entrar en groposiciones.es",
         url2=OPOSICIONES + "o/scs-celador", link2="Probar un test",
         llm="Test de oposiciones gratis con las preguntas de los repertorios y exámenes oficiales (más de cien oposiciones, con todas las del Servicio Canario de la Salud): "
             "test corregidos al momento, simulacros con tiempo y penalización, repaso de fallos y repaso espaciado. Gratis con anuncios (3 test al día de hasta 25 preguntas por oposición); "
@@ -402,7 +401,7 @@ def index_page(preview=False):
     <div class="mark-slot" data-fit="GEBREY" data-fit-wdth="88"><span class="mark-ph" aria-hidden="true">GEBREY</span><a class="mark" href="#inicio" aria-label="GEBREY, inicio"><span class="lw" style="--i:0"><span class="l">G</span></span><span class="lw" style="--i:1"><span class="l">E</span></span><span class="lw" style="--i:2"><span class="l">B</span></span><span class="lw r" style="--i:3"><span class="l">R</span></span><span class="lw" style="--i:4"><span class="l">E</span></span><span class="lw" style="--i:5"><span class="l">Y</span></span></a></div>
     <h1 class="tag">Proyectos de software y web.</h1>
     <p class="hero-lead">Hacemos y mantenemos nuestros productos, conectados entre sí, y las webs y los portales de nuestros clientes. Desde Tenerife.</p>
-    <a class="hero-op" href="{OPOSICIONES}"><span class="hero-op-k">Para opositores</span><span class="hero-op-t">GR Oposiciones: test gratis con las preguntas oficiales de más de cien oposiciones</span><span class="hero-op-u">oposiciones.gebrey.es <span aria-hidden="true">→</span></span></a>
+    <a class="hero-op" href="{OPOSICIONES}"><span class="hero-op-k">Para opositores</span><span class="hero-op-t">GR Oposiciones: test gratis con las preguntas oficiales de más de cien oposiciones</span><span class="hero-op-u">groposiciones.es <span aria-hidden="true">→</span></span></a>
     <nav class="index" aria-label="Productos, clientes y servicios">{index}</nav>
   </div>
   <a class="cue" href="#{PROJECTS[0]["slug"]}" aria-label="Bajar al primer proyecto"></a>
@@ -451,7 +450,7 @@ def legal_page():
   <h2>Titular</h2>
   <p>{PERSON["name"]} (GEBREY). NIF 07.979.288-J. Domicilio: {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: <a href="mailto:{PERSON["email"]}">{PERSON["email"]}</a>. Teléfono: {PERSON["phone"]}.</p>
   <h2>Qué es este sitio</h2>
-  <p>gebrey.es presenta los productos que desarrolla su titular, como <a href="{OPOSICIONES}">GR Oposiciones</a> (oposiciones.gebrey.es), GR Gestor Plus o GR Fichajes, y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto tiene sus propias condiciones; cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
+  <p>gebrey.es presenta los productos que desarrolla su titular, como <a href="{OPOSICIONES}">GR Oposiciones</a> (www.groposiciones.es), GR Gestor Plus o GR Fichajes, y el trabajo hecho para sus clientes, y enlaza a cada uno. Cada producto tiene sus propias condiciones; cada web de un cliente (como la de Marnin, que es de la Asociación de Socorrismo Marnin) tiene su propio titular, condiciones y política de privacidad.</p>
   <p>GR Oposiciones es un servicio privado para practicar: no es una web oficial ni actúa en nombre de ninguna Administración.</p>
   <h2>Condiciones de uso</h2>
   <p>El uso de gebrey.es es libre y gratuito. Quien lo usa se compromete a hacerlo de buena fe y sin dañar el sitio ni a terceros. La información se ofrece con cuidado, pero puede cambiar sin aviso; los precios y condiciones válidos son los que figuran en la web de cada producto en el momento de contratarlo.</p>
@@ -736,7 +735,7 @@ def sitemap():
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 def llms():
-    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en oposiciones.gebrey.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
+    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en www.groposiciones.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
              f"Contacto: {PERSON['email']} · {PERSON['phone']} · {PERSON['address'][0]}, {PERSON['address'][1]}"]
     for kind, titulo in (("producto", "Productos"), ("cliente", "Clientes"), ("servicio", "Servicios")):
         lines += ["", f"## {titulo}", ""]

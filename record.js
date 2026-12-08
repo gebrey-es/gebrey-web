@@ -15,7 +15,7 @@ const SITES = {
   viaconextahub: { url: 'https://viaconextahub.es/' },
   citras: { url: 'https://mbtenerife.es/citras/' },
   marnin: { url: 'https://marnin.es/' },
-  oposiciones: { url: 'https://oposiciones.gebrey.es/' },
+  oposiciones: { url: 'https://www.groposiciones.es/' },
 };
 const FPS = 30;
 const OUT = path.join(__dirname, 'src', 'assets', 'video');

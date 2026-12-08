@@ -28,4 +28,4 @@ El workflow **Comprobar las demos** abre desde fuera la demo sin cuenta de cada 
 
 ## Google AdSense
 
-Google revisa gebrey.es, la raíz, para aprobar los anuncios de GR Oposiciones (oposiciones.gebrey.es). Por eso la portada lleva contenido propio, enlaza a GR Oposiciones desde la cabecera, el destacado y su escena, y tiene aviso legal y política de privacidad con las cookies de publicidad. `build.py` escribe `ads.txt` (AdSense, `ADS_TXT`) y `app-ads.txt` (AdMob, `APP_ADS_TXT`), y la etiqueta `google-adsense-account` de la portada (`ADSENSE`). gebrey.es no carga anuncios.
+Google revisa gebrey.es, la raíz, para aprobar los anuncios de GR Oposiciones (www.groposiciones.es; antes oposiciones.gebrey.es). Por eso la portada lleva contenido propio, enlaza a GR Oposiciones desde la cabecera, el destacado y su escena, y tiene aviso legal y política de privacidad con las cookies de publicidad. `build.py` escribe `ads.txt` (AdSense, `ADS_TXT`) y `app-ads.txt` (AdMob, `APP_ADS_TXT`), y la etiqueta `google-adsense-account` de la portada (`ADSENSE`). gebrey.es no carga anuncios.
