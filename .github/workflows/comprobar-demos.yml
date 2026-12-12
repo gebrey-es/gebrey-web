@@ -32,9 +32,8 @@ jobs:
             case "$respuesta" in *'"abierta":true'*) ;; *) echo "::warning::$1: la demo no está abierta"; esac
           }
           pagina "ViaConextaHub" https://app.conexta.es/demo
-          pagina "AppEquipo (por sectores)" https://mbtenerife.es/demostracion/
-          pagina "AppEquipo (el portal)" https://mbtenerife.es/demo/
-          pagina "Citras" https://mbtenerife.es/ambulancias/
+          pagina "Citras" https://citras.es/
+          pagina "Citras (demo)" https://citras.es/demo/
           pagina "GR Fichajes" https://plus.grgestor.es/fichajes/demo/encargado
           pagina "GR Fichajes (precios)" https://grgestor.es/fichajes.html
           pagina "GR Gestor Plus" https://grgestor.es/
@@ -49,8 +48,11 @@ jobs:
           enlaza "gebrey.es (GR Fichajes)" https://gebrey.es/ https://plus.grgestor.es/fichajes/demo/encargado
           enlaza "gebrey.es (precios GR Fichajes)" https://gebrey.es/ https://grgestor.es/fichajes.html
           enlaza "grgestor.es (GR Fichajes)" https://grgestor.es/fichajes.html https://plus.grgestor.es/fichajes/demo/encargado
-          enlaza "mbtenerife.es (GR Fichajes)" https://mbtenerife.es/registro-de-jornada/ https://plus.grgestor.es/fichajes/demo/encargado
           if curl -sS -L --max-time 30 https://gebrey.es/ 2>/dev/null | grep -qE '//(www\.)?grgestor\.es/(app|despacho)(/|")|demo\.grgestor\.es|es\.grgestor\.app'; then
             echo "::error::gebrey.es enlaza todavía la GR Gestor de antes"; fallos=$((fallos + 1))
+          fi
+          # gebrey.es ya no nombra ni enlaza MBTenerife.
+          if curl -sS -L --max-time 30 https://gebrey.es/ 2>/dev/null | grep -qi 'mbtenerife'; then
+            echo "::error::gebrey.es nombra todavía MBTenerife"; fallos=$((fallos + 1))
           fi
           [ "$fallos" = 0 ] || exit 1
