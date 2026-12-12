@@ -3,7 +3,7 @@
    El recorrido: se queda en la portada, baja con suavidad unas pantallas, se detiene y vuelve arriba,
    para que el bucle sea continuo. Fotograma a fotograma con Playwright y montaje con ffmpeg.
    Uso: node record.js            (todas)
-        node record.js marnin     (solo una; también "marnin,citras")
+        node record.js marnin     (solo una; también "marnin,oposiciones")
         node record.js marnin m   (solo móvil: d = portátil, m = móvil) */
 const { chromium, devices } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -13,7 +13,6 @@ const path = require('path');
 
 const SITES = {
   viaconextahub: { url: 'https://viaconextahub.es/' },
-  citras: { url: 'https://mbtenerife.es/citras/' },
   marnin: { url: 'https://marnin.es/' },
   oposiciones: { url: 'https://www.groposiciones.es/' },
 };

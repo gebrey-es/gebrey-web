@@ -109,6 +109,24 @@ SHOT_JORNADA = """<div class="shot flujo" aria-hidden="true">
   </div>
 </div>"""
 
+SHOT_CITRAS = """<div class="shot flujo" aria-hidden="true">
+  <div class="pasos">
+    <div class="paso pc" style="--i:0"><span class="chip on">Puesto 2</span><span><b>23:41</b> Asistencia registrada, sin cobertura</span></div>
+    <span class="linea pc" style="--i:1"></span>
+    <div class="paso pc" style="--i:2"><span class="chip">Coordinación</span><span><b>3</b> equipos en el mapa, en directo</span></div>
+    <span class="linea pc" style="--i:3"></span>
+    <div class="paso pc" style="--i:4"><span class="chip">Dirección</span><span>Memoria en PDF y Excel, con su logo</span></div>
+  </div>
+  <div class="nomina pc" style="--i:5">
+    <span class="nomina-t">Carnaval · sábado</span>
+    <div class="row"><span>Asistencias</span><span class="price">128</span></div>
+    <div class="row"><span>Traslados</span><span class="price">6</span></div>
+    <div class="row"><span>Puestos</span><span class="price">4</span></div>
+    <div class="row"><span>Personal</span><span class="price">22</span></div>
+    <span class="bar w4 hot pc" style="--i:7"></span>
+  </div>
+</div>"""
+
 SHOT_WEB = """<div class="shot web" aria-hidden="true">
   <div class="dots"><i class="pc" style="--i:0"></i><i class="pc" style="--i:1"></i><i class="pc" style="--i:2"></i></div>
   <div class="win pc" style="--i:1">
@@ -182,15 +200,18 @@ PROJECTS = [
         shot=SHOT_JORNADA),
     dict(
         slug="citras", name="Citras", color="var(--c-citras)", kind="producto",
-        kicker="Coordinación de flotas de vehículos",
-        one="Cada vehículo, cada servicio y cada aviso en una sola pantalla: rutas que se rehacen solas, avisos urgentes y un enlace para seguir cada vehículo en el mapa.",
-        url="https://mbtenerife.es/citras/", link="Conocer Citras",
-        url2="https://mbtenerife.es/ambulancias/", link2="Probar la demo",
-        schema='{"@type":"SoftwareApplication","name":"Citras","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://mbtenerife.es/citras/","description":"Citras coordina flotas de vehículos: rutas que se hacen y se rehacen solas, avisos urgentes y un enlace para seguir cada vehículo en el mapa. Un producto de GebRey.","author":{"@id":"' + ORG + '"}}',
-        # la demo de Citras usada de verdad (record-citras.js), no un recorrido por su web
-        shot=video_shot("assets/video/citras-portatil", "assets/video/citras-movil",
-                        "Vídeo de la demo de Citras en el portátil: el centro de coordinación recibe un aviso urgente, activa el vehículo libre que antes llega, rehace las rutas y repasa la flota",
-                        "Vídeo de la demo de Citras en el móvil: el equipo de un vehículo guarda su revisión diaria y quien espera ve llegar el vehículo en el mapa")),
+        kicker="Registro asistencial para preventivos sanitarios",
+        # Citras (citras.es, repo gr-preventivos) es la app de las empresas sanitarias que cubren preventivos: carnavales,
+        # conciertos, festivales, pruebas deportivas y puestos médicos avanzados. Se instala desde el navegador (sin Google Play).
+        one="Cada asistencia del preventivo, registrada en segundos, también sin cobertura. La coordinación lo sigue en un mapa en directo y la dirección saca la memoria en PDF y Excel. Para carnavales, conciertos, festivales y pruebas deportivas.",
+        url="https://citras.es/", link="Entrar en citras.es",
+        url2="https://citras.es/demo/", link2="Probar la demo",
+        llm="App de registro asistencial para empresas sanitarias que cubren preventivos (carnavales, conciertos, festivales, pruebas deportivas y puestos médicos avanzados): "
+            "el personal registra cada asistencia desde el móvil en segundos, también sin cobertura; la coordinación sigue la actividad en un mapa en directo, "
+            "y la dirección saca las memorias en PDF y Excel con el logo de la empresa. Se instala desde el navegador, sin APK ni tiendas. "
+            "Planes desde 74 € al mes (Básico, hasta 5 personas), impuestos aparte; también por evento. Sitio: https://citras.es/ Demo sin cuenta: https://citras.es/demo/",
+        schema='{"@type":"SoftwareApplication","name":"Citras","applicationCategory":"MedicalApplication","operatingSystem":"Web","url":"https://citras.es/","description":"Registro asistencial para preventivos sanitarios: cada asistencia registrada en segundos desde el móvil, también sin cobertura, mapa en directo para la coordinación y memorias en PDF y Excel. Un producto de GebRey.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"74","priceCurrency":"EUR","description":"Básico: hasta 5 personas y eventos ilimitados; al mes, impuestos aparte"}}',
+        shot=SHOT_CITRAS),
     dict(
         slug="viaconextahub", name="ViaConextaHub", color="var(--c-vch)", kind="producto",
         kicker="Plataforma para agencias de viajes",
