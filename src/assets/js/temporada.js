@@ -1,6 +1,6 @@
 /* Decoración según la época del año (familia GR). Sin dependencias ni estilos escritos en la página, así que vale con
    cualquier CSP que permita los guiones de la propia web. Se activa sola por fechas; con ?temporada=<clave> se prueba
-   una (navidad, sanvalentin, carnaval, primavera, canarias, verano, halloween) y con ?temporada=no se quita.
+   una (navidad, sanvalentin, carnaval, primavera, verano, halloween) y con ?temporada=no se quita.
    Discreta: una tira fina arriba y, la primera vez de cada visita, unos segundos de copos, confeti o pétalos que no
    tapan nada (no reciben clics). Con movimiento reducido solo queda la tira, quieta. */
 (function () {
@@ -22,7 +22,6 @@
     sanvalentin: { cosas: ['♥', '♡'], colores: ['#e0457b', '#f27aa0', '#c2185b'], luces: ['#e0457b', '#f6b3c8'], cae: 1 },
     carnaval: { cosas: ['▬', '●', '▲', '■'], colores: ['#e23b3b', '#f2c14e', '#2e9e5b', '#3b7be2', '#9b4de0', '#ff7a4d'], luces: ['#e23b3b', '#f2c14e', '#2e9e5b', '#3b7be2', '#9b4de0'], cae: 1, gira: 1 },
     primavera: { cosas: ['✿', '❀'], colores: ['#f2a7c3', '#f7c6d9', '#c9a7f2', '#f6d365'], luces: ['#f2a7c3', '#9ed29e', '#f6d365'], cae: 1, gira: 1 },
-    canarias: { cosas: ['▬', '●', '■'], colores: ['#ffffff', '#0068b3', '#ffcc00'], luces: ['#ffffff', '#0068b3', '#ffcc00'], cae: 1, gira: 1 },
     verano: { cosas: ['○', '◦'], colores: ['#5fb6e6', '#8fd0f0', '#3aa0d8'], luces: ['#f6b73c', '#5fb6e6'], cae: -1 },
     halloween: { cosas: ['🎃', '🦇', '🍂'], colores: ['#e07b24'], luces: ['#e07b24', '#5b2a86'], cae: 1 }
   };
@@ -35,7 +34,6 @@
     if (entre(hoy, d(2, 10), d(2, 14))) return 'sanvalentin';
     if (entre(hoy, desdePascua(-60), desdePascua(-42))) return 'carnaval';
     if (entre(hoy, desdePascua(-7), desdePascua(1)) || entre(hoy, d(3, 20), d(4, 30))) return 'primavera';
-    if (entre(hoy, d(5, 28), d(5, 30))) return 'canarias';
     if (entre(hoy, d(7, 1), d(8, 31))) return 'verano';
     if (entre(hoy, d(10, 25), d(11, 1))) return 'halloween';
     return null;
