@@ -304,6 +304,7 @@ def header(home):
 
 def scripts(rel, reel=False):
     s = f'<script src="{rel}assets/js/site.js?v={v("assets/js/site.js")}" defer></script>'
+    s += f'<script src="{rel}assets/js/temporada.js?v={v("assets/js/temporada.js")}" defer></script>'
     if reel:
         s += f'<script src="{rel}assets/js/reel.js?v={v("assets/js/reel.js")}" defer></script>'
     return s
