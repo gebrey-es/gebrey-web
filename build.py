@@ -63,6 +63,8 @@ GROPOSICIONES = "https://www.groposiciones.es/"
 OPOSICIONES = GROPOSICIONES
 PLAY_SORTEO = "https://play.google.com/store/apps/details?id=es.gebrey.sorteoenregla"
 PLAY_REPERTORIOS = "https://play.google.com/store/apps/details?id=es.gebrey.repertorioposicion"
+# GR Gestor Plus, en Google Play (producción, solo España) desde el 20-12-2026
+PLAY_PLUS = "https://play.google.com/store/apps/details?id=es.grgestor.plus"
 
 def links(p):
     """La fila de botones de una escena; vacía si el proyecto no tiene enlace."""
@@ -153,17 +155,19 @@ PROJECTS = [
         shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
         slug="grgestorplus", name="GR Gestor Plus", color="var(--c-grgestorplus)", kind="producto",
-        kicker="Una app para la empresa, su asesoría fiscal y su gestoría, pronto en Google Play",
-        one="La empresa hace sus presupuestos y sus facturas con QR tributario, guarda sus papeles y lleva los fichajes de su equipo. Su asesoría fiscal entra a llevar sus cuentas y su gestoría, sus papeles y su plantilla, cada una solo con lo suyo. Gratis con anuncios o por módulos: se paga solo lo que se usa.",
-        # Su web es grgestor.es, que ya solo la presenta a ella (y a GR Fichajes aparte): GR Gestor, la app de solo
-        # facturar, se ha retirado y sus cuentas pasan a GR Gestor Plus. Hasta que esté en Google Play, su demo en la web.
-        url="https://grgestor.es/", link="Entrar en grgestor.es",
+        kicker="Una app para la empresa, su asesoría fiscal y su gestoría, ya en Google Play",
+        one="La empresa hace sus presupuestos y sus facturas con QR tributario, guarda sus papeles y lleva los fichajes de su equipo. Su asesoría fiscal entra a llevar sus cuentas y su gestoría, sus papeles y su plantilla, cada una solo con lo suyo. Gratis con anuncios o por módulos: se paga solo lo que se usa. Todo, en <a href=\"https://grgestor.es/\">grgestor.es</a>.",
+        # Ya está en Google Play (desde el 20-12-2026): el primer botón lleva a su ficha y el segundo, a su demo sin cuenta.
+        # Su web es grgestor.es (enlazada en el párrafo), que ya solo la presenta a ella (y a GR Fichajes aparte): GR Gestor,
+        # la app de solo facturar, se ha retirado y sus cuentas pasan a GR Gestor Plus. Solo dos botones: con tres, la
+        # escena no cabe en un móvil.
+        url=PLAY_PLUS, link="Descargar en Google Play",
         url2="https://plus.grgestor.es/app/demo/administrador", link2="Probar la demo",
         llm="La súper app de la familia GR Gestor para negocios (autónomos y empresas), sus empleados, su asesoría fiscal y su gestoría: "
             "presupuestos que el cliente acepta desde un enlace, facturas con su QR tributario, gastos con la foto del ticket, el trimestre, "
             "escáner y herramientas PDF, cartas de la Administración explicadas con su plazo, fichajes (también sin cobertura), cuadrante, "
             "ausencias, nóminas que se firman y el registro para la Inspección. Lo que lee con IA (tickets, cartas, facturas dictadas) lo lee con la clave "
-            "de IA de cada negocio o despacho (por defecto, Google Gemini, gratis desde Google AI Studio). Android y web; pendiente de publicar en Google Play. "
+            "de IA de cada negocio o despacho (por defecto, Google Gemini, gratis desde Google AI Studio). Android (Google Play: " + PLAY_PLUS + ") y web (https://plus.grgestor.es/app/), con la misma cuenta. "
             "Precios con impuestos incluidos: gratis con anuncios (3 facturas al mes y hasta 3 personas); Cuentas 6,99 € al mes por negocio; "
             "Papeles 6,99 € al mes por negocio; Equipo 1,39 € por persona y mes, el mismo para todas; "
             "al año, un 15 % menos. Cada negocio conecta su asesoría fiscal y su gestoría, y cada una ve solo lo suyo: la asesoría fiscal "
@@ -173,7 +177,7 @@ PROJECTS = [
             "Web: https://grgestor.es. Privacidad: https://grgestor.es/plus-privacidad.html. "
             "Demo sin cuenta: como la empresa, https://plus.grgestor.es/app/demo/administrador; como asesoría fiscal, https://plus.grgestor.es/app/demo/asesoria; "
             "como gestoría, https://plus.grgestor.es/app/demo/gestoria; como empleado, https://plus.grgestor.es/app/demo/empleado",
-        schema='{"@type":"SoftwareApplication","name":"GR Gestor Plus","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","url":"https://grgestor.es/",'
+        schema='{"@type":"SoftwareApplication","name":"GR Gestor Plus","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","url":"https://grgestor.es/","installUrl":"' + PLAY_PLUS + '","sameAs":["' + PLAY_PLUS + '"],'
                '"description":"La app de la familia GR Gestor para la empresa, sus empleados, su asesoría fiscal y su gestoría, cada una con lo suyo: presupuestos, facturas con QR tributario, gastos, el trimestre, escáner y PDF, cartas de la Administración explicadas, fichajes, cuadrante, ausencias y nóminas firmadas. Gratis con anuncios o por módulos.",'
                '"author":{"@id":"' + ORG + '"},"offers":['
                '{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 facturas al mes y hasta 3 personas"},'
