@@ -92,7 +92,8 @@ function traer_totales(string $sitio): string
 {
     $w = webs()[$sitio];
     $antes = ajuste('totales:' . $sitio);
-    $desde = $antes === '' ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-2 days');
+    // 35 días de más: los anuncios y Google Play corrigen lo cobrado semanas después
+    $desde = $antes === '' ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
     $vale = b64url(random_bytes(32));
     pase_nuevo('vale', $vale, 60);
     $c = abrir_url($w['totales'] . '?desde=' . $desde, 20, ['X-Vale: ' . $vale, 'Accept: application/json']);
