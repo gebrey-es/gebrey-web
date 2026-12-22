@@ -1,0 +1,164 @@
+<?php
+// Lo que el panel pregunta a las webs: si responden y, a las que llevan sus cuentas, sus totales.
+declare(strict_types=1);
+require_once __DIR__ . '/nucleo.php';
+
+const AGENTE = 'GebreyPanel-monitor/1.0 (+https://gebrey.es)';
+
+/** ¿Toca volver a mirar las webs? Solo lo consigue una petición a la vez. */
+function toca_revisar(int $segundos): bool
+{
+    q("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('revisadas', '0')");
+    return q("UPDATE ajustes SET valor = ? WHERE clave = 'revisadas' AND CAST(valor AS INTEGER) <= ?", [(string)time(), time() - $segundos])->rowCount() === 1;
+}
+
+function abrir_url(string $url, int $segundos, array $cabeceras = [])
+{
+    $c = curl_init($url);
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => $segundos,
+        CURLOPT_USERAGENT => AGENTE, CURLOPT_HTTPHEADER => $cabeceras, CURLOPT_ENCODING => '', CURLOPT_PROTOCOLS => en_local() ? CURLPROTO_HTTP | CURLPROTO_HTTPS : CURLPROTO_HTTPS]);
+    return $c;
+}
+
+/** Pide varias direcciones a la vez. Devuelve [clave => [código, texto, ms, error]]. */
+function pedir_varias(array $urls, int $segundos): array
+{
+    $m = curl_multi_init();
+    $cs = [];
+    foreach ($urls as $k => $url) {
+        curl_multi_add_handle($m, $cs[$k] = abrir_url($url, $segundos));
+    }
+    do {
+        curl_multi_exec($m, $quedan);
+        if ($quedan) {
+            curl_multi_select($m, 1.0);
+        }
+    } while ($quedan);
+    $r = [];
+    while ($i = curl_multi_info_read($m)) {
+        $k = array_search($i['handle'], $cs, true);
+        $r[$k] = [(int)curl_getinfo($cs[$k], CURLINFO_RESPONSE_CODE), (string)curl_multi_getcontent($cs[$k]), (int)round(curl_getinfo($cs[$k], CURLINFO_TOTAL_TIME) * 1000), $i['result'] === CURLE_OK ? '' : curl_strerror($i['result'])];
+    }
+    return $r;
+}
+
+/** «bien», «mal» o «duda» (el hosting ha contestado con otra cosa: un límite o su protección contra robots). */
+function juzgar(array $r): array
+{
+    [$codigo, $texto, , $error] = $r;
+    if ($error !== '') {
+        return ['mal', $codigo === 0 ? 'No responde' : 'Se corta a medias'];
+    }
+    if ($codigo >= 500 || $codigo === 404 || $codigo === 410) {
+        return ['mal', 'Error ' . $codigo];
+    }
+    if ($codigo !== 200) {
+        return ['duda', 'Respuesta ' . $codigo];
+    }
+    return str_contains($texto, '</html>') || str_starts_with(ltrim($texto), '{') ? ['bien', ''] : ['mal', 'Página a medias o vacía'];
+}
+
+function revisar_webs(): void
+{
+    $urls = array_map(fn($w) => $w['salud'] ?? $w['url'], webs());
+    $r = array_map(fn($x) => [...juzgar($x), $x[2]], pedir_varias($urls, 12));
+    // un fallo suelto no es una caída: se vuelve a mirar
+    $malas = array_filter($urls, fn($k) => ($r[$k][0] ?? 'mal') === 'mal', ARRAY_FILTER_USE_KEY);
+    if ($malas) {
+        sleep(en_local() ? 0 : 3);
+        foreach (pedir_varias($malas, 12) as $k => $x) {
+            $r[$k] = [...juzgar($x), $x[2]];
+        }
+    }
+    $ahora = time();
+    bd()->beginTransaction();
+    foreach ($r as $k => [$estado, $detalle, $ms]) {
+        q('INSERT INTO estado (sitio, estado, detalle, ms, visto) VALUES (?, ?, ?, ?, ?) ON CONFLICT(sitio) DO UPDATE SET estado = excluded.estado, detalle = excluded.detalle, ms = excluded.ms, visto = excluded.visto', [$k, $estado, $detalle, $ms, $ahora]);
+        $abierta = valor('SELECT id FROM caidas WHERE sitio = ? AND hasta IS NULL', [$k]);
+        if ($estado === 'mal' && $abierta === null) {
+            q('INSERT INTO caidas (sitio, desde, detalle) VALUES (?, ?, ?)', [$k, $ahora, $detalle]);
+        } elseif ($estado === 'bien' && $abierta !== null) {
+            q('UPDATE caidas SET hasta = ? WHERE id = ?', [$ahora, $abierta]);
+        }
+    }
+    bd()->commit();
+}
+
+/**
+ * Trae los totales de una web: sus visitas ya sumadas, sus cifras por día y sus ingresos. Va con un vale que la web
+ * comprueba en vale.php, así que no hay claves que guardar en ninguna. Devuelve el error, o ''.
+ */
+function traer_totales(string $sitio): string
+{
+    $w = webs()[$sitio];
+    $antes = ajuste('totales:' . $sitio);
+    // los ingresos se pueden apuntar con meses de retraso: de la web que los lleva se lee siempre todo
+    $desde = $antes === '' || ($w['visitas'] ?? true) === false ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
+    $vale = b64url(random_bytes(32));
+    pase_nuevo('vale', $vale, 60);
+    $c = abrir_url($w['totales'] . '?desde=' . $desde, 20, ['X-Vale: ' . $vale, 'Accept: application/json']);
+    $texto = curl_exec($c);
+    $codigo = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+    $d = is_string($texto) && $codigo === 200 ? json_decode($texto, true) : null;
+    if (!is_array($d) || ($d['version'] ?? 0) !== 1) {
+        return $codigo === 404 ? 'Aún no da sus cifras' : ($codigo === 0 ? 'No responde' : 'Respuesta ' . $codigo);
+    }
+    $lista = fn(string $k) => array_filter(is_array($d[$k] ?? null) ? $d[$k] : [], fn($x) => is_array($x) && es_dia($x['dia'] ?? null) && $x['dia'] >= $desde);
+    bd()->beginTransaction();
+    foreach (['personas', 'paginas', 'cifras'] as $t) {
+        q("DELETE FROM $t WHERE sitio = ? AND dia >= ?", [$sitio, $desde]);
+    }
+    foreach ($lista('personas') as $x) {
+        $anterior = es_dia($x['anterior'] ?? null) && $x['anterior'] < $x['dia'] ? $x['anterior'] : null;
+        q('INSERT INTO personas (sitio, dia, primera, anterior, dias, origen, entrada, movil, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$sitio, $x['dia'], es_dia($x['primera'] ?? null) ? $x['primera'] : $x['dia'], $anterior, (int)($x['dias'] ?? 1), mb_substr((string)($x['origen'] ?? ''), 0, 40), mb_substr((string)($x['entrada'] ?? '/'), 0, 190), empty($x['movil']) ? 0 : 1, max(1, (int)($x['n'] ?? 1))]);
+    }
+    foreach ($lista('paginas') as $x) {
+        q('INSERT OR REPLACE INTO paginas (sitio, dia, ruta, vistas) VALUES (?, ?, ?, ?)', [$sitio, $x['dia'], mb_substr((string)($x['ruta'] ?? '/'), 0, 190), (int)($x['vistas'] ?? 0)]);
+    }
+    foreach (is_array($d['cifras'] ?? null) ? $d['cifras'] : [] as $clave => $x) {
+        foreach (is_array($x['dias'] ?? null) ? $x['dias'] : [] as $dia => $n) {
+            if (es_dia($dia) && $dia >= $desde && (int)$n !== 0) {
+                q('INSERT OR REPLACE INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, ?, ?)', [$sitio, $dia, mb_substr((string)$clave, 0, 40), mb_substr((string)($x['nombre'] ?? $clave), 0, 60), ($x['unidad'] ?? '') === 'cts' ? 'cts' : '', (int)$n]);
+            }
+        }
+    }
+    foreach ($lista('ingresos') as $x) {
+        $producto = mb_substr((string)($x['producto'] ?? 'Otro'), 0, 60);
+        q("INSERT INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, 'cts', ?) ON CONFLICT(sitio, dia, clave) DO UPDATE SET valor = valor + excluded.valor", [$sitio, $x['dia'], 'ingresos:' . $producto, $producto, (int)($x['cts'] ?? 0)]);
+    }
+    $ahora = [];
+    foreach (is_array($d['ahora'] ?? null) ? array_slice($d['ahora'], 0, 8) : [] as $x) {
+        if (is_string($x['nombre'] ?? null) && is_int($x['valor'] ?? null)) {
+            $ahora[] = ['nombre' => mb_substr($x['nombre'], 0, 60), 'n' => $x['valor'], 'unidad' => ($x['unidad'] ?? '') === 'cts' ? 'cts' : ''];
+        }
+    }
+    poner_ajuste('ahora:' . $sitio, (string)json_encode($ahora, JSON_UNESCAPED_UNICODE));
+    poner_ajuste('totales:' . $sitio, hoy());
+    bd()->commit();
+    return '';
+}
+
+/** Pone el panel al día: las webs que llevan sus cuentas y si responden todas. */
+function poner_al_dia(): void
+{
+    foreach (webs() as $k => $w) {
+        if (isset($w['totales'])) {
+            try {
+                $error = traer_totales($k);
+            } catch (Throwable $x) {
+                if (bd()->inTransaction()) {
+                    bd()->rollBack();
+                }
+                error_log('Panel, totales de ' . $k . ': ' . $x->getMessage());
+                $error = 'No se han podido leer';
+            }
+            poner_ajuste('totales_error:' . $k, $error);
+        }
+    }
+    if (toca_revisar(60)) {
+        revisar_webs();
+    }
+    limpiar();
+    poner_ajuste('al_dia', (string)time());
+}
