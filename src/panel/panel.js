@@ -6,13 +6,15 @@
     if (!p || p.getAttribute('data-viejo') !== '1') return;
     p.setAttribute('data-viejo', '0');
     p.setAttribute('aria-busy', 'true');
+    var l = p.querySelector('[data-al-dia]'), decia = l && l.textContent;
+    if (l) l.textContent = 'Leyendo…';
     fetch('al-dia.php', { method: 'POST', headers: { 'X-Csrf': p.getAttribute('data-csrf') } }).then(function (r) {
       if (!r.ok) throw new Error();
       return fetch(location.href);
     }).then(function (r) { return r.text(); }).then(function (t) {
       var nuevo = new DOMParser().parseFromString(t, 'text/html').getElementById('panel');
       if (nuevo) p.replaceWith(document.importNode(nuevo, true));
-    }).catch(function () { p.removeAttribute('aria-busy'); });
+    }).catch(function () { p.removeAttribute('aria-busy'); if (l) l.textContent = decia; });
   }
   alDia();
   document.addEventListener('visibilitychange', function () {

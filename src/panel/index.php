@@ -28,7 +28,7 @@ cabecera($web ? webs()[$web]['nombre'] : 'Webs');
 <?php if ($web): $w = webs()[$web]; ?>
 <div class="fila"><h1><a class="redondo" href="<?= e($enlace(['web' => null])) ?>" aria-label="Volver"><?= icono('atras') ?></a> <?= e($w['nombre']) ?></h1><?= chapa($estados[$web] ?? null) ?></div>
 <?php else: ?>
-<div class="fila"><h1>Todas las webs</h1><span class="gris"><?= $al_dia ? 'Al día ' . e(cuando($al_dia)) : 'Leyendo…' ?></span></div>
+<div class="fila"><h1>Todas las webs</h1><span class="gris" data-al-dia><?= $al_dia ? 'Al día ' . e(cuando($al_dia)) : 'Leyendo…' ?></span></div>
 <?php endif; ?>
 <nav class="periodos" aria-label="Periodo"><?php foreach (PERIODOS as $k => [$n]): ?><a href="<?= e($enlace(['p' => (string)$k])) ?>"<?= (string)$k === $p ? ' aria-current="true"' : '' ?>><?= e($n) ?></a><?php endforeach; ?></nav>
 <?php
