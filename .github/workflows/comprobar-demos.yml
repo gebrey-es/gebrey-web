@@ -71,6 +71,9 @@ jobs:
           for web in https://gebrey.es https://grgestor.es https://citras.es https://forma.gebrey.es; do
             estado "Panel (visita de ${web#https://})" 204 -X POST -H "Origin: $web" -d '{}' https://gebrey.es/panel/visto.php
           done
+          # Las webs que dan sus cifras no se las dan a nadie sin un vale del panel.
+          estado "GR Gestor Plus (cifras sin vale)" 403 "https://plus.grgestor.es/api/totales?desde=2026-12-01"
+          estado "GR Oposiciones (cifras sin vale)" 403 "https://www.groposiciones.es/totales.php?desde=2026-12-01"
           # El contador de visitas, igual en las cuatro webs. GR Forma lo lleva cuando se publica.
           for js in https://gebrey.es/assets/js/visto.js https://grgestor.es/visto.js https://citras.es/visto.js https://forma.gebrey.es/assets/js/visto.js; do
             printf '%-34s %s\n' "Contador" "$(curl -sS -f --max-time 30 "$js" 2>/dev/null | md5sum | cut -c1-32) $js"
