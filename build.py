@@ -143,15 +143,15 @@ PROJECTS = [
     # (y el que mira Google al revisar gebrey.es para AdSense). Su recorrido lo graba record.js.
     dict(
         slug="oposiciones", name="GR Oposiciones", color="var(--c-oposiciones)", kind="producto",
-        kicker="Test de oposiciones con las preguntas oficiales",
-        one="Practica con las preguntas de los repertorios y exámenes oficiales de más de cien oposiciones, con todas las del Servicio Canario de la Salud: test corregidos al momento, simulacros con tiempo y penalización, repaso de lo que fallas y estadísticas de tu avance. Gratis para empezar, en el ordenador y en el móvil.",
+        kicker="Test de oposiciones con las preguntas de examen",
+        one="Practica con las preguntas de los repertorios y exámenes de más de cien oposiciones, con todas las del Servicio Canario de la Salud: test corregidos al momento, simulacros con tiempo y penalización, repaso de lo que fallas y estadísticas de tu avance. Gratis para empezar, en el ordenador y en el móvil.",
         url=OPOSICIONES, link="Entrar en groposiciones.es",
         url2=OPOSICIONES + "o/scs-celador", link2="Probar un test",
-        llm="Test de oposiciones gratis con las preguntas de los repertorios y exámenes oficiales (más de cien oposiciones, con todas las del Servicio Canario de la Salud): "
+        llm="Test de oposiciones gratis con las preguntas de los repertorios y exámenes (más de cien oposiciones, con todas las del Servicio Canario de la Salud): "
             "test corregidos al momento, simulacros con tiempo y penalización, repaso de fallos y repaso espaciado. Gratis con anuncios (3 test al día de hasta 25 preguntas por oposición); "
             "Premium, 6,99 € al mes con impuestos incluidos, sin límites ni anuncios. No es una web oficial. Sitio: " + OPOSICIONES
             + ". Un test sin cuenta: " + OPOSICIONES + "o/scs-celador",
-        schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes oficiales: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"}]}',
+        schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"}]}',
         shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
         slug="grgestorplus", name="GR Gestor Plus", color="var(--c-grgestorplus)", kind="producto",
@@ -230,7 +230,7 @@ PROJECTS = [
         # El párrafo va corto a propósito: los nombres ya salen en los botones y encima de cada móvil, y con los dos botones
         # apilados la escena no cabría en un móvil (lo que queda por debajo de la pantalla no llega a verse: las escenas son
         # sticky y la siguiente las tapa). Si se alarga, el segundo botón deja de verse en los móviles pequeños.
-        one="Sorteos con bases legales y acta, y test de oposiciones con las preguntas oficiales. Gratis, con anuncios.",
+        one="Sorteos con bases legales y acta, y test de oposiciones con las preguntas de examen. Gratis, con anuncios.",
         # Las dos ya están en Google Play: cada botón lleva a la ficha de su app. GR Oposiciones · Test (es.gebrey.repertorioposicion,
         # solo en España) es la app que se llamaba Repertorios Oposiciones; no es la web GR Oposiciones de la primera escena.
         url=PLAY_SORTEO, link="Descargar Sorteo en Regla",
@@ -238,9 +238,9 @@ PROJECTS = [
         llm=f"Sorteo en Regla (sorteos con bases legales y acta, por lista o con código QR; Android, gratis con anuncios). Google Play: {PLAY_SORTEO}. Privacidad: {SITE}/sorteo-en-regla-privacidad.html. "
             # su privacidad: la propia de la app en gebrey.es (REPERTORIOS_URL, más abajo), al día con la 1.4; la que enlaza la app.
             # La ficha de Google Play enlaza desde la 1.4.0 la de www.groposiciones.es, que trata la cuenta de la web.
-            f"GR Oposiciones · Test, antes Repertorios Oposiciones (practicar con las preguntas de los repertorios oficiales de oposiciones; Android, solo en España, gratis con anuncios y suscripción opcional sin anuncios). Google Play: {PLAY_REPERTORIOS}. Privacidad: {SITE}/repertorios-scs-privacidad.html",
+            f"GR Oposiciones · Test, antes Repertorios Oposiciones (practicar con las preguntas de los repertorios de oposiciones; Android, solo en España, gratis con anuncios y suscripción opcional sin anuncios). Google Play: {PLAY_REPERTORIOS}. Privacidad: {SITE}/repertorios-scs-privacidad.html",
         schema='{"@type":"SoftwareApplication","name":"Sorteo en Regla","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","url":"' + PLAY_SORTEO + '","description":"App para hacer sorteos con bases legales y acta: pegando una lista de nombres o con un código QR al que la gente se apunta desde su móvil. Gratuita, con anuncios.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},'
-               '{"@type":"SoftwareApplication","name":"GR Oposiciones · Test","alternateName":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","url":"' + PLAY_REPERTORIOS + '","countriesSupported":"ES","description":"App para practicar con las preguntas de los repertorios oficiales de oposiciones. Gratuita con anuncios; una suscripción mensual opcional los quita.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"2.99","priceCurrency":"EUR","description":"Suscripción mensual sin anuncios"}]}',
+               '{"@type":"SoftwareApplication","name":"GR Oposiciones · Test","alternateName":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","url":"' + PLAY_REPERTORIOS + '","countriesSupported":"ES","description":"App para practicar con las preguntas de los repertorios de oposiciones. Gratuita con anuncios; una suscripción mensual opcional los quita.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"2.99","priceCurrency":"EUR","description":"Suscripción mensual sin anuncios"}]}',
         # dos móviles: la interfaz real de Sorteo en Regla haciendo un sorteo y el pase de pantallas de GR Oposiciones · Test
         # (record-apps.js; su vídeo sigue siendo repertorios-movil). Ese pase es de la 1.3 (solo el SCS, con el temario dentro);
         # desde la 1.4 la app es solo test y el temario está en la web, así que la etiqueta no lo nombra. Hay que volver a montarlo
@@ -356,7 +356,7 @@ ABOUT = f"""    <div class="about" id="nosotros" aria-labelledby="t-nosotros">
       <div class="about-cols">
         <article>
           <h3>Para quien prepara una oposición</h3>
-          <p>En muchas oposiciones, como las del Servicio Canario de la Salud, el examen sale de un repertorio oficial de preguntas que publica la Administración. Lo que más ayuda es practicar con esas preguntas hasta dominarlas, y para eso hicimos <a href="{OPOSICIONES}">GR Oposiciones</a>.</p>
+          <p>En muchas oposiciones, como las del Servicio Canario de la Salud, el examen sale de un repertorio de preguntas que publica la Administración. Lo que más ayuda es practicar con esas preguntas hasta dominarlas, y para eso hicimos <a href="{OPOSICIONES}">GR Oposiciones</a>.</p>
           <p>Eliges tu oposición y haces test que se corrigen al momento, con la respuesta correcta a la vista. Los simulacros van con tiempo y con la penalización habitual (cada fallo resta un tercio de acierto con cuatro opciones). Con Premium, además, lo que fallas vuelve al día siguiente y lo que aciertas, al cabo de 1, 3, 7, 14 y 30 días, justo antes de olvidarlo. Empezar es gratis y no hace falta cuenta para probar un test.</p>
           <p>GR Oposiciones no es una web oficial ni actúa en nombre de ninguna Administración: las convocatorias, los temarios y las fechas se consultan siempre en el boletín oficial de cada una.</p>
         </article>
@@ -417,7 +417,7 @@ def index_page(preview=False):
     extra = f'<script type="application/ld+json">{schema}</script>'
     extra += f'<meta name="google-adsense-account" content="{ADSENSE}">'
     out = head("GEBREY — software y web desde Tenerife",
-               "GR Oposiciones, test de oposiciones con las preguntas oficiales; GR Gestor Plus, para la empresa, su asesoría y su gestoría; GR Fichajes, para fichar, y más.",
+               "GR Oposiciones, test de oposiciones con las preguntas de examen; GR Gestor Plus, para la empresa, su asesoría y su gestoría; GR Fichajes, para fichar, y más.",
                SITE + "/", "assets/css/site.css", extra, preview)
     out += header(home)
     out += f'''
@@ -427,7 +427,7 @@ def index_page(preview=False):
     <div class="mark-slot" data-fit="GEBREY" data-fit-wdth="88"><span class="mark-ph" aria-hidden="true">GEBREY</span><a class="mark" href="#inicio" aria-label="GEBREY, inicio"><span class="lw" style="--i:0"><span class="l">G</span></span><span class="lw" style="--i:1"><span class="l">E</span></span><span class="lw" style="--i:2"><span class="l">B</span></span><span class="lw r" style="--i:3"><span class="l">R</span></span><span class="lw" style="--i:4"><span class="l">E</span></span><span class="lw" style="--i:5"><span class="l">Y</span></span></a></div>
     <h1 class="tag">Proyectos de software y web.</h1>
     <p class="hero-lead">Hacemos y mantenemos nuestros productos, conectados entre sí, y las webs y los portales de nuestros clientes. Desde Tenerife.</p>
-    <a class="hero-op" href="{OPOSICIONES}"><span class="hero-op-k">Para opositores</span><span class="hero-op-t">GR Oposiciones: test gratis con las preguntas oficiales de más de cien oposiciones</span><span class="hero-op-u">groposiciones.es <span aria-hidden="true">→</span></span></a>
+    <a class="hero-op" href="{OPOSICIONES}"><span class="hero-op-k">Para opositores</span><span class="hero-op-t">GR Oposiciones: test gratis con las preguntas de examen de más de cien oposiciones</span><span class="hero-op-u">groposiciones.es <span aria-hidden="true">→</span></span></a>
     <nav class="index" aria-label="Productos, clientes y servicios">{index}</nav>
   </div>
   <a class="cue" href="#{PROJECTS[0]["slug"]}" aria-label="Bajar al primer proyecto"></a>
@@ -620,7 +620,7 @@ def repertorios_privacy_page():
 <main id="main" class="wrap"><div class="legal">
   <h1>Política de privacidad de GR Oposiciones · Test</h1>
   <p>Última actualización: 7 de diciembre de 2026.</p>
-  <p>GR Oposiciones · Test es la app para Android de GR Oposiciones (paquete es.gebrey.repertorioposicion) que sirve para hacer test con las preguntas de los exámenes y repertorios oficiales. Antes se llamaba Repertorios Oposiciones. Es gratuita y muestra anuncios; una suscripción mensual opcional los quita. No es una app oficial: no pertenece a ninguna Administración ni la representa. Esta página explica qué datos trata y para qué.</p>
+  <p>GR Oposiciones · Test es la app para Android de GR Oposiciones (paquete es.gebrey.repertorioposicion) que sirve para hacer test con las preguntas de los exámenes y repertorios. Antes se llamaba Repertorios Oposiciones. Es gratuita y muestra anuncios; una suscripción mensual opcional los quita. No es una app oficial: no pertenece a ninguna Administración ni la representa. Esta página explica qué datos trata y para qué.</p>
   <h2>Responsable</h2>
   <p>{PERSON["name"]}. Domicilio: {PERSON["address"][0]}, {PERSON["address"][1]}. Correo: {PERSON["email"]}.</p>
   <h2>Qué datos se tratan</h2>
@@ -761,7 +761,7 @@ def sitemap():
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 def llms():
-    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas oficiales en www.groposiciones.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
+    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas de examen en www.groposiciones.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
              f"Contacto: {PERSON['email']} · {PERSON['phone']} · {PERSON['address'][0]}, {PERSON['address'][1]}"]
     for kind, titulo in (("producto", "Productos"), ("cliente", "Clientes"), ("servicio", "Servicios")):
         lines += ["", f"## {titulo}", ""]
