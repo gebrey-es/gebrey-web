@@ -26,20 +26,27 @@ function de_sitio(?string $sitio): array
 function personas_entre(?string $sitio, string $a, string $b): array
 {
     [$y, $p] = de_sitio($sitio);
-    $r = q("SELECT COALESCE(SUM(CASE WHEN anterior IS NULL OR anterior < ? THEN n END), 0) personas,
+    $r = ['personas' => 0, 'vuelven' => 0, 'movil' => 0];
+    foreach (filas("SELECT COALESCE(SUM(CASE WHEN anterior IS NULL OR anterior < ? THEN n END), 0) personas,
             COALESCE(SUM(CASE WHEN (anterior IS NOT NULL AND anterior < ?) OR (primera >= ? AND dias = 2) THEN n END), 0) vuelven,
             COALESCE(SUM(CASE WHEN (anterior IS NULL OR anterior < ?) AND movil = 1 THEN n END), 0) movil
-        FROM personas WHERE dia BETWEEN ? AND ?$y", [$a, $a, $a, $a, $a, $b, ...$p])->fetch();
+        FROM personas WHERE dia BETWEEN ? AND ?$y GROUP BY sitio", [$a, $a, $a, $a, $a, $b, ...$p]) as $x) {
+        // de quien vuelve puede faltar su primera visita (la web o el panel no respondían): es una persona igual
+        $x['personas'] = max((int)$x['personas'], (int)$x['vuelven']);
+        foreach ($x as $k => $n) {
+            $r[$k] += (int)$n;
+        }
+    }
     $r['primera'] = $r['personas'] - $r['vuelven'];
     $r['vistas'] = (int)valor("SELECT COALESCE(SUM(vistas), 0) FROM paginas WHERE dia BETWEEN ? AND ?$y", [$a, $b, ...$p]);
     return array_map('intval', $r);
 }
 
-/** Desde qué día hay datos (sin él no se compara con el periodo anterior). */
+/** Desde qué día cuentan todas (sin él no se compara con el periodo anterior: subiría solo por contar una web más). */
 function primer_dia(?string $sitio): ?string
 {
     [$y, $p] = de_sitio($sitio);
-    return valor("SELECT MIN(dia) FROM personas WHERE 1$y", $p);
+    return valor("SELECT MAX(d) FROM (SELECT MIN(dia) d FROM personas WHERE 1$y GROUP BY sitio)", $p);
 }
 
 /** La serie del gráfico: por días; en 90 días, por semanas; en 12 meses, por meses. */

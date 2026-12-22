@@ -523,7 +523,7 @@ def privacidad_page():
   <p>Como cualquier web, el servidor que la aloja registra datos técnicos de cada visita (la dirección IP, la página pedida y la hora) para su seguridad y funcionamiento, y los borra pasado un tiempo. Las tipografías se cargan desde Google Fonts, por lo que tu navegador se conecta a los servidores de Google, que reciben tu dirección IP.</p>
 
   <h2 id="visitas">Cómo se cuentan las visitas</h2>
-  <p>En gebrey.es, grgestor.es, citras.es y la web de GR Forma (forma.gebrey.es, no en los campus) contamos cuántas personas entran, cuántas vuelven, qué páginas ven, desde qué web llegan, si usan móvil u ordenador y qué enlaces hacia fuera pulsan. Lo hacemos nosotros, sin Google Analytics ni ningún otro tercero, y solo guardamos apuntes por día sin nada que diga quién eres. Tu dirección IP no se guarda: se convierte en una clave, que se borra en unas horas, para frenar los abusos.</p>
+  <p>En gebrey.es, grgestor.es, citras.es y la web de GR Forma (forma.gebrey.es, no en los campus) contamos cuántas personas entran, cuántas vuelven, qué páginas ven, desde qué web llegan, si usan móvil u ordenador y qué enlaces hacia fuera pulsan. Lo hacemos nosotros, sin Google Analytics ni ningún otro tercero, y solo guardamos apuntes por día sin nada que diga quién eres. Tu dirección IP no se guarda: se convierte en una clave, que se borra antes de dos días, para frenar los abusos.</p>
   <p>Para no contarte dos veces y saber si has vuelto, cada web guarda su propia cookie, <strong>visto</strong>, con el día de tu primera visita, el de la última y cuántos días has entrado. No lleva ningún identificador, no se comparte entre webs y caduca a los 13 meses de la primera visita. Los apuntes se borran a los 25 meses. La base es nuestro interés legítimo en saber si las webs sirven. Si no quieres que se te cuente, abre <a href="index.html?visto=no" rel="nofollow">gebrey.es/?visto=no</a>, <a href="https://grgestor.es/?visto=no" rel="nofollow">grgestor.es/?visto=no</a>, <a href="https://citras.es/?visto=no" rel="nofollow">citras.es/?visto=no</a> o <a href="https://forma.gebrey.es/?visto=no" rel="nofollow">forma.gebrey.es/?visto=no</a> en tu navegador.</p>
 
   <h2>Qué datos se tratan en GR Oposiciones</h2>
@@ -831,6 +831,7 @@ def build():
         shutil.copytree(os.path.join(SRC, "assets"), os.path.join(d, "assets"))
     # el panel de las webs (privado) va tal cual, con sus .htaccess; no sale en el mapa del sitio ni lo enlaza nadie
     shutil.copytree(os.path.join(SRC, "panel"), os.path.join(DIST, "panel"), ignore=shutil.ignore_patterns("*.sqlite*", "correo.txt"))
+    shutil.copy(os.path.join(SRC, "visto-cookie.php"), DIST)
     write(os.path.join(DIST, "index.html"), index_page(False))
     write(os.path.join(DIST, "legal.html"), legal_page())
     write(os.path.join(DIST, "privacidad.html"), privacidad_page())

@@ -73,6 +73,8 @@ function llave_guardar(): ?string
         }
     }
     q('INSERT INTO llaves (cred, publica, contador, nombre, creada) VALUES (?, ?, ?, ?, ?)', [b64url($id), $pem, $contador, $nombre, time()]);
+    // la sesión que se abrió con el código en este aparato pasa a ser de su llave: «Quitar» la cierra también
+    q('UPDATE sesiones SET llave = ? WHERE huella = ?', [(int)bd()->lastInsertId(), sesion()['huella']]);
     return null;
 }
 

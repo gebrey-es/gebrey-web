@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/conexion.php';
 
-const ROBOT = '/bot|crawl|spider|slurp|preview|fetch|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|scan|http-client|axios|okhttp/i';
+const ROBOT = '/(?<!cu)bot|crawl|spider|slurp|preview|fetch|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|scan|http-client|axios|okhttp/i';
 
 header('Cache-Control: no-store');
 if (!es_post()) {
@@ -24,7 +24,7 @@ if (!is_array($d) || $ua === '' || preg_match(ROBOT, $ua)) {
     exit;
 }
 try {
-    if (!sesion() && !valor('SELECT 1 FROM internas WHERE huella = ? AND hasta >= ?', [huella('interna', ip()), time()]) && !frenar('visto|' . ip(), 600, 3600)) {
+    if (!valor('SELECT 1 FROM internas WHERE huella = ? AND hasta >= ?', [huella('interna', ip()), time()]) && !frenar('visto|' . ip(), 600, 3600)) {
         apuntar($sitio, $d, $ua);
     }
     // sin hacer esperar a nadie: cada cuarto de hora se mira si las webs responden
@@ -45,7 +45,10 @@ function apuntar(string $sitio, array $d, string $ua): void
     $dia = es_dia($d['d'] ?? null) && abs(strtotime($d['d']) - strtotime($hoy)) <= 90000 ? $d['d'] : $hoy;
     if (isset($d['s'])) {
         $destino = is_string($d['s']) ? limpio($d['s'], 120) : '';
-        if ($destino !== '' && sitio_para('salidas', 'destino', $sitio, $dia, $destino, 200)) {
+        if ($destino !== '') {
+            if (!sitio_para('salidas', 'destino', $sitio, $dia, $destino, 200)) {
+                $destino = '(otras)';
+            }
             q('INSERT INTO salidas (sitio, dia, destino, n) VALUES (?, ?, ?, 1) ON CONFLICT(sitio, dia, destino) DO UPDATE SET n = n + 1', [$sitio, $dia, $destino]);
         }
         return;
@@ -56,7 +59,7 @@ function apuntar(string $sitio, array $d, string $ua): void
     }
     q('INSERT INTO paginas (sitio, dia, ruta, vistas) VALUES (?, ?, ?, 1) ON CONFLICT(sitio, dia, ruta) DO UPDATE SET vistas = vistas + 1', [$sitio, $dia, $ruta]);
     $p = $d['p'] ?? null;
-    if (!is_array($p) || count($p) !== 3) {
+    if (!is_array($p) || count($p) !== 3 || frenar('persona|' . ip(), 60, 3600)) {
         return;
     }
     [$primera, $anterior, $dias] = array_values($p);
@@ -72,11 +75,11 @@ function limpio(string $s, int $max): string
     return mb_substr(trim((string)preg_replace('/[\p{C}<>"\s]+/u', '', mb_scrub($s))), 0, $max);
 }
 
-/** Como mucho $max nombres distintos al día en cada web: lo demás son direcciones inventadas. */
+/** Como mucho $max nombres distintos al día en cada web, y 40 desde la misma conexión: lo demás son inventados. */
 function sitio_para(string $tabla, string $col, string $sitio, string $dia, string $que, int $max): bool
 {
     return valor("SELECT 1 FROM $tabla WHERE sitio = ? AND dia = ? AND $col = ?", [$sitio, $dia, $que]) !== null
-        || (int)valor("SELECT COUNT(*) FROM $tabla WHERE sitio = ? AND dia = ?", [$sitio, $dia]) < $max;
+        || (!frenar('nuevo|' . ip(), 40, 86400) && (int)valor("SELECT COUNT(*) FROM $tabla WHERE sitio = ? AND dia = ?", [$sitio, $dia]) < $max);
 }
 
 /** De dónde llega: los mismos nombres que en groposiciones.es (includes/estadisticas.php). Vacío: directo. */

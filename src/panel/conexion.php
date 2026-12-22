@@ -16,7 +16,7 @@ function abrir_url(string $url, int $segundos, array $cabeceras = [])
 {
     $c = curl_init($url);
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => $segundos,
-        CURLOPT_USERAGENT => AGENTE, CURLOPT_HTTPHEADER => $cabeceras, CURLOPT_ENCODING => '', CURLOPT_PROTOCOLS_STR => en_local() ? 'http,https' : 'https']);
+        CURLOPT_USERAGENT => AGENTE, CURLOPT_HTTPHEADER => $cabeceras, CURLOPT_ENCODING => '', CURLOPT_PROTOCOLS => en_local() ? CURLPROTO_HTTP | CURLPROTO_HTTPS : CURLPROTO_HTTPS]);
     return $c;
 }
 
@@ -92,8 +92,8 @@ function traer_totales(string $sitio): string
 {
     $w = webs()[$sitio];
     $antes = ajuste('totales:' . $sitio);
-    // 35 días de más: los anuncios y Google Play corrigen lo cobrado semanas después
-    $desde = $antes === '' ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
+    // los ingresos se pueden apuntar con meses de retraso: de la web que los lleva se lee siempre todo
+    $desde = $antes === '' || ($w['visitas'] ?? true) === false ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
     $vale = b64url(random_bytes(32));
     pase_nuevo('vale', $vale, 60);
     $c = abrir_url($w['totales'] . '?desde=' . $desde, 20, ['X-Vale: ' . $vale, 'Accept: application/json']);
@@ -159,5 +159,6 @@ function poner_al_dia(): void
     if (toca_revisar(60)) {
         revisar_webs();
     }
+    limpiar();
     poner_ajuste('al_dia', (string)time());
 }

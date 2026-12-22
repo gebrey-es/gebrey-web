@@ -20,12 +20,13 @@ if (es_post()) {
             ir('');
         }
     } elseif ($accion === 'correo') {
-        if (frenar('pedir|' . ip(), 5, 3600) || frenar('pedir', 15, 86400)) {
+        $es = hash_equals(CORREO, mb_strtolower(trim(campo('correo'))));
+        if (frenar('pedir|' . ip(), 5, 3600) || ($es && !conocido() && frenar('pedir', 100, 86400))) {
             $error = 'Has pedido demasiados códigos. Prueba más tarde.';
         } else {
             // responde igual sea o no el correo del panel
             $pidiendo = b64url(random_bytes(24));
-            if (hash_equals(CORREO, mb_strtolower(trim(campo('correo'))))) {
+            if ($es) {
                 $codigo = str_pad((string)random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
                 pase_nuevo('codigo', $pidiendo, 900, huella('codigo8', $pidiendo . $codigo));
                 mandar_codigo($codigo);

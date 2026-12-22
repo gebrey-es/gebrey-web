@@ -157,9 +157,12 @@ function es_dia(mixed $d): bool
     return is_string($d) && preg_match('/^\d{4}-\d\d-\d\d$/', $d) && date('Y-m-d', (int)strtotime($d)) === $d;
 }
 
+/** La conexión de quien pide: su IPv4 o, en IPv6, su red (/64), que es de una sola casa o de un solo móvil. */
 function ip(): string
 {
-    return (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $b = @inet_pton($ip);
+    return $b !== false && strlen($b) === 16 ? bin2hex(substr($b, 0, 8)) : $ip;
 }
 
 function e(mixed $s): string
@@ -182,6 +185,7 @@ function frenar(string $que, int $max, int $segundos): bool
 {
     $tramo = intdiv(time(), $segundos);
     $clave = substr(huella('freno', $que . '|' . $segundos), 0, 24);
+    limpiar_freno();
     q('INSERT INTO freno (clave, tramo, n) VALUES (?, ?, 1) ON CONFLICT(clave, tramo) DO UPDATE SET n = n + 1', [$clave, $tramo]);
     if (random_int(1, 200) === 1) {
         limpiar();
@@ -189,10 +193,15 @@ function frenar(string $que, int $max, int $segundos): bool
     return (int)valor('SELECT n FROM freno WHERE clave = ? AND tramo = ?', [$clave, $tramo]) > $max;
 }
 
+/** Tramos de una hora o de un día: los de antes ya no cuentan, y en la privacidad se dice que se borran. */
+function limpiar_freno(): void
+{
+    q('DELETE FROM freno WHERE (tramo > 100000 AND tramo < ?) OR (tramo <= 100000 AND tramo < ?)', [intdiv(time(), 3600) - 1, intdiv(time(), 86400) - 1]);
+}
+
 function limpiar(): void
 {
-    // tramos de una hora o de un día: los de antes ya no cuentan
-    q('DELETE FROM freno WHERE (tramo > 100000 AND tramo < ?) OR (tramo <= 100000 AND tramo < ?)', [intdiv(time(), 3600) - 1, intdiv(time(), 86400) - 1]);
+    limpiar_freno();
     q('DELETE FROM pases WHERE caduca < ?', [time()]);
     q('DELETE FROM internas WHERE hasta < ?', [time()]);
     q('DELETE FROM sesiones WHERE vista < ?', [time() - SESION_DIAS * 86400]);
@@ -217,6 +226,7 @@ function pase_gastar(string $uso, string $secreto): bool
 // ---------- sesión ----------
 const SESION = 'gebrey_panel';
 const SESION_DIAS = 30;
+const CONOCIDO = 'gebrey_conocido';
 
 function es_https(): bool
 {
@@ -242,6 +252,8 @@ function sesion(): ?array
         if ($s && time() - $s['vista'] > 3600) {
             q('UPDATE sesiones SET vista = ? WHERE huella = ?', [time(), $s['huella']]);
             galleta(SESION, $t, time() + SESION_DIAS * 86400);
+        }
+        if ($s) {
             no_contar_esta_ip();
         }
     }
@@ -253,7 +265,14 @@ function abrir_sesion(?int $llave = null): void
     $t = b64url(random_bytes(32));
     q('INSERT INTO sesiones (huella, llave, creada, vista) VALUES (?, ?, ?, ?)', [huella('sesion', $t), $llave, time(), time()]);
     galleta(SESION, $t, time() + SESION_DIAS * 86400);
+    galleta(CONOCIDO, huella('conocido', CORREO), time() + 365 * 86400);
     no_contar_esta_ip();
+}
+
+/** ¿Se ha entrado ya desde este navegador? Los desconocidos no pueden gastarle los códigos del día. */
+function conocido(): bool
+{
+    return is_string($_COOKIE[CONOCIDO] ?? null) && hash_equals(huella('conocido', CORREO), $_COOKIE[CONOCIDO]);
 }
 
 /** Quien entra en el panel no cuenta como visita: su conexión se salta una semana (se guarda la huella, no la IP). */

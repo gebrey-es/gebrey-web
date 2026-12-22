@@ -12,12 +12,12 @@ $enlace = fn(array $x) => './?' . http_build_query(array_filter([...['web' => $w
 $estados = array_column(filas('SELECT * FROM estado'), null, 'sitio');
 $mide = fn(string $k) => (webs()[$k]['visitas'] ?? true) !== false;
 
-/** Las cuentas del periodo con lo que cambian frente al anterior, si entonces ya se medía. */
+/** Las cuentas del periodo con lo que cambian frente al anterior, si entonces ya se medía. Hoy, a medias, no se compara. */
 function con_antes(?string $sitio, string $a, string $b, string $aa, string $ab): array
 {
     $x = personas_entre($sitio, $a, $b);
     $primero = primer_dia($sitio);
-    $y = $primero !== null && $primero <= $aa ? personas_entre($sitio, $aa, $ab) : null;
+    $y = $a !== $b && $primero !== null && $primero <= $aa ? personas_entre($sitio, $aa, $ab) : null;
     return [$x, fn(string $k) => $y === null ? null : $x[$k] - $y[$k]];
 }
 
