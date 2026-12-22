@@ -55,4 +55,27 @@ jobs:
           if curl -sS -L --max-time 30 https://gebrey.es/ 2>/dev/null | grep -qi 'mbtenerife'; then
             echo "::error::gebrey.es nombra todavía MBTenerife"; fallos=$((fallos + 1))
           fi
+          # El panel de las webs (gebrey.es/panel/): se abre pidiendo entrar, no enseña sus datos y recibe las visitas.
+          estado() { # nombre, código que tiene que dar, argumentos de curl
+            nombre=$1; toca=$2; shift 2
+            codigo=$(curl -sS -o /dev/null --max-time 30 -w "%{http_code}" "$@" || echo 000)
+            printf '%-34s HTTP %s\n' "$nombre" "$codigo"
+            [ "$codigo" = "$toca" ] || { echo "::error::$nombre da $codigo y no $toca"; fallos=$((fallos + 1)); }
+          }
+          pagina "Panel de las webs" https://gebrey.es/panel/
+          grep -q 'name="correo"' /tmp/pagina || { echo "::error::El panel no enseña la entrada"; fallos=$((fallos + 1)); }
+          estado "Panel (nucleo.php)" 403 https://gebrey.es/panel/nucleo.php
+          estado "Panel (datos)" 403 https://gebrey.es/panel/datos/panel.sqlite
+          estado "Panel (vale inventado)" 403 "https://gebrey.es/panel/vale.php?v=$(printf 'a%.0s' $(seq 43))"
+          estado "Panel (visita de otra web)" 403 -X POST -H 'Origin: https://example.com' -d '{}' https://gebrey.es/panel/visto.php
+          for web in https://gebrey.es https://grgestor.es https://citras.es https://forma.gebrey.es; do
+            estado "Panel (visita de ${web#https://})" 204 -X POST -H "Origin: $web" -d '{}' https://gebrey.es/panel/visto.php
+          done
+          # El contador de visitas, igual en las cuatro webs. GR Forma lo lleva cuando se publica.
+          for js in https://gebrey.es/assets/js/visto.js https://grgestor.es/visto.js https://citras.es/visto.js https://forma.gebrey.es/assets/js/visto.js; do
+            printf '%-34s %s\n' "Contador" "$(curl -sS -f --max-time 30 "$js" 2>/dev/null | md5sum | cut -c1-32) $js"
+          done
+          for web in https://gebrey.es https://grgestor.es https://citras.es https://forma.gebrey.es; do
+            printf '%-34s %s\n' "Cookie de ${web#https://}" "$(curl -sS -o /dev/null -D - --max-time 30 -X POST -H 'Cookie: visto=2026-12-01.2026-12-22.3' "$web/visto-cookie.php" | tr -d '\r' | grep -iE '^(HTTP|set-cookie)' | tr '\n' ' ')"
+          done
           [ "$fallos" = 0 ] || exit 1
