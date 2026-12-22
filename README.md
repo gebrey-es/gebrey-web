@@ -10,6 +10,8 @@ Web de GEBREY: una sola página con los productos (GR Oposiciones, el primero, c
 - `record-plus.js` — graba GR Gestor Plus en su demo (la gestoría en el portátil y la empresa en el móvil) y lo deja en `src/assets/video/grgestorplus-*`; hace falta la demo en marcha (`pnpm demo` en su repositorio): `node record-plus.js http://localhost:8787`.
 - `record-apps.js` — vídeos móviles 9:16 de la escena Apps: graba la interfaz real de Sorteo en Regla (hace falta la carpeta `assets/` de su proyecto Android) y monta el pase de pantallas de Repertorios Oposiciones con las capturas de su ficha de Google Play.
 - `og.js` — regenera `src/assets/img/og.png` (la imagen al compartir) con Playwright; ejecútalo si cambia la lista de proyectos.
+- `src/panel/` — el panel privado de las webs (`gebrey.es/panel/`, ver abajo). `build.py` lo copia tal cual.
+- `src/assets/js/visto.js` — el contador de visitas. Es el mismo fichero en cuatro webs (ver abajo).
 - `site/` — copia de `dist/` que se publica. **Es lo que sube el workflow.**
 - `shot.js` — capturas con Playwright para revisar escritorio, móvil y tema claro.
 
@@ -28,3 +30,15 @@ El workflow **Comprobar las demos** abre desde fuera la demo sin cuenta de cada 
 ## Google AdSense
 
 Google revisa gebrey.es, la raíz, para aprobar los anuncios de GR Oposiciones (www.groposiciones.es; antes oposiciones.gebrey.es). Por eso la portada lleva contenido propio, enlaza a GR Oposiciones desde la cabecera, el destacado y su escena, y tiene aviso legal y política de privacidad con las cookies de publicidad. `build.py` escribe `ads.txt` (AdSense, `ADS_TXT`) y `app-ads.txt` (AdMob, `APP_ADS_TXT`), y la etiqueta `google-adsense-account` de la portada (`ADSENSE`). gebrey.es no carga anuncios.
+
+## Panel de las webs
+
+`https://gebrey.es/panel/` reúne las visitas de todas las webs de la familia: personas, cuántas vuelven, de dónde llegan, páginas, enlaces que pulsan, si cada web responde y las cifras de negocio de GR Oposiciones y GR Gestor Plus. Es privado: se entra con un código que llega a hola@gebrey.es o con la huella (se activa en Ajustes), y se puede instalar como app desde Chrome. PHP y SQLite, sin dependencias.
+
+- **Qué webs salen:** la lista `WEBS` de `src/panel/nucleo.php`. Para añadir una web estática: su entrada ahí, su dominio en la lista de `visto.js` y el `<script>` en sus páginas; si tiene CSP, `connect-src https://gebrey.es`.
+- **Cómo cuentan gebrey.es, grgestor.es, forma.gebrey.es y citras.es:** cargan `visto.js`, que avisa a `panel/visto.php`. Es el mismo fichero en cuatro repositorios (este, App-Factura `apps/landing/public/`, GRForma `web/assets/js/` y gr-preventivos `web/`): si se cambia, se copia a todos. Cuenta una persona cuando hace un gesto o pasa cinco segundos con la página a la vista; los robots no cuentan. La cookie `visto` lleva el día de la primera visita, el de la última y cuántos días van, sin identificador, y caduca a los 13 meses de la primera. Está explicado en `privacidad.html#visitas`, que enlazan las cuatro.
+- **Cómo llegan los datos de groposiciones.es y GR Gestor Plus:** cada una cuenta lo suyo y el panel pide sus totales por día (`totales` en `WEBS`). No hay claves compartidas: el panel manda un vale de un solo uso en la cabecera `X-Vale` y la web pregunta en `panel/vale.php` si es bueno.
+- **Personas y vuelven** se calculan igual que en groposiciones.es. Entre webs no se puede saber si es la misma persona: el total suma las de cada una.
+- **Datos:** `panel/datos/` del servidor (SQLite con nombre al azar, cerrado al público). No está en el repositorio, el workflow no lo toca y las visitas se borran a los 25 meses.
+- **No contar las visitas propias:** en Ajustes, «No contar», en cada navegador; mientras haya sesión en el panel, ese aparato tampoco cuenta.
+- **En local:** `PANEL_DATOS=/tmp/panel php -S localhost:8101 -t src`; el código para entrar queda en `correo.txt`, en esa carpeta, en vez de salir por correo.

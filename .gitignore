@@ -2,3 +2,5 @@ dist/
 preview/
 shots/
 __pycache__/
+**/panel/datos/*
+!**/panel/datos/.htaccess

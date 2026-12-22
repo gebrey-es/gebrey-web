@@ -309,6 +309,7 @@ def header(home):
 def scripts(rel, reel=False):
     s = f'<script src="{rel}assets/js/site.js?v={v("assets/js/site.js")}" defer></script>'
     s += f'<script src="{rel}assets/js/temporada.js?v={v("assets/js/temporada.js")}" defer></script>'
+    s += f'<script src="{rel}assets/js/visto.js?v={v("assets/js/visto.js")}" defer></script>'
     if reel:
         s += f'<script src="{rel}assets/js/reel.js?v={v("assets/js/reel.js")}" defer></script>'
     return s
@@ -521,13 +522,17 @@ def privacidad_page():
   <p>gebrey.es no tiene cuentas ni muestra anuncios. Solo trata los datos que tú envías al escribir por correo, llamar o rellenar el formulario de presupuesto (tu nombre, tu correo y lo que cuentas): se usan para responderte y, si lo pides, para preparar un presupuesto. La base legal es tu consentimiento y, en su caso, la relación precontractual. Se conservan mientras dure la conversación o la relación profesional y, después, el tiempo que exija la ley.</p>
   <p>Como cualquier web, el servidor que la aloja registra datos técnicos de cada visita (la dirección IP, la página pedida y la hora) para su seguridad y funcionamiento, y los borra pasado un tiempo. Las tipografías se cargan desde Google Fonts, por lo que tu navegador se conecta a los servidores de Google, que reciben tu dirección IP.</p>
 
+  <h2 id="visitas">Cómo se cuentan las visitas</h2>
+  <p>En gebrey.es, grgestor.es, citras.es y la web de GR Forma (forma.gebrey.es, no en los campus) contamos cuántas personas entran, cuántas vuelven, qué páginas ven, desde qué web llegan, si usan móvil u ordenador y qué enlaces hacia fuera pulsan. Lo hacemos nosotros, sin Google Analytics ni ningún otro tercero, y solo guardamos apuntes por día sin nada que diga quién eres. Tu dirección IP no se guarda: se convierte en una clave, que se borra en unas horas, para frenar los abusos.</p>
+  <p>Para no contarte dos veces y saber si has vuelto, cada web guarda su propia cookie, <strong>visto</strong>, con el día de tu primera visita, el de la última y cuántos días has entrado. No lleva ningún identificador, no se comparte entre webs y caduca a los 13 meses de la primera visita. Los apuntes se borran a los 25 meses. La base es nuestro interés legítimo en saber si las webs sirven. Si no quieres que se te cuente, abre <a href="index.html?visto=no" rel="nofollow">gebrey.es/?visto=no</a>, <a href="https://grgestor.es/?visto=no" rel="nofollow">grgestor.es/?visto=no</a>, <a href="https://citras.es/?visto=no" rel="nofollow">citras.es/?visto=no</a> o <a href="https://forma.gebrey.es/?visto=no" rel="nofollow">forma.gebrey.es/?visto=no</a> en tu navegador.</p>
+
   <h2>Qué datos se tratan en GR Oposiciones</h2>
   <p>Para probar un test no hace falta cuenta. Si te creas una en www.groposiciones.es, se guardan tu nombre, tu correo y tu contraseña cifrada, y tu progreso (test, respuestas y notas) para tus estadísticas y el repaso; la base es el contrato del servicio. Si te haces Premium, el pago lo gestiona Stripe: no vemos ni guardamos los datos de tu tarjeta, y la factura se conserva el tiempo que exige la ley fiscal. Los avisos de convocatorias y novedades solo te llegan si los marcas. Desde <a href="{GROPOSICIONES}cuenta.php">Mi cuenta</a> puedes descargar una copia de los datos de tu cuenta y borrarla, y tu progreso se borra al momento. El detalle está en la <a href="{GROPOSICIONES}legal.php?d=privacidad">política de privacidad</a> y la <a href="{GROPOSICIONES}legal.php?d=cookies">de cookies</a> de GR Oposiciones.</p>
 
   <h2 id="cookies">Cookies</h2>
   <p>Una cookie es un pequeño archivo que una web guarda en tu navegador para recordar algo entre una visita y otra.</p>
   <h3>En gebrey.es</h3>
-  <p>gebrey.es no usa cookies de publicidad ni de analítica. Solo guarda en tu navegador, si la eliges, la preferencia de tema claro u oscuro, que no sale de tu dispositivo.</p>
+  <p>gebrey.es no usa cookies de publicidad ni de terceros. Guarda la cookie <strong>visto</strong>, propia, para <a href="#visitas">contar las visitas</a> (13 meses), y, si la eliges, la preferencia de tema claro u oscuro, que no sale de tu dispositivo.</p>
   <h3>Técnicas, en GR Oposiciones</h3>
   <p>Una cookie de sesión para mantenerte dentro de tu cuenta y la preferencia de tema. Son necesarias para que la web funcione y no se usan para nada más, así que no necesitan tu permiso.</p>
   <h3>De publicidad, en GR Oposiciones</h3>
@@ -824,6 +829,8 @@ def build():
         if os.path.isdir(d):
             shutil.rmtree(d)
         shutil.copytree(os.path.join(SRC, "assets"), os.path.join(d, "assets"))
+    # el panel de las webs (privado) va tal cual, con sus .htaccess; no sale en el mapa del sitio ni lo enlaza nadie
+    shutil.copytree(os.path.join(SRC, "panel"), os.path.join(DIST, "panel"), ignore=shutil.ignore_patterns("*.sqlite*", "correo.txt"))
     write(os.path.join(DIST, "index.html"), index_page(False))
     write(os.path.join(DIST, "legal.html"), legal_page())
     write(os.path.join(DIST, "privacidad.html"), privacidad_page())

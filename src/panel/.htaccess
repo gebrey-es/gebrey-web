@@ -1,0 +1,10 @@
+# Panel privado de GEBREY: nada se indexa ni se guarda en caché, y solo se abren sus páginas
+Options -Indexes
+DirectoryIndex index.php
+AddType application/manifest+json .webmanifest
+<FilesMatch "^(nucleo|cuentas|conexion|llaves|vista)\.php$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
