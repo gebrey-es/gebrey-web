@@ -74,7 +74,13 @@ jobs:
           # Las webs que dan sus cifras no se las dan a nadie sin un vale del panel.
           estado "GR Gestor Plus (cifras sin vale)" 403 "https://plus.grgestor.es/api/totales?desde=2026-12-01"
           estado "GR Oposiciones (cifras sin vale)" 403 "https://www.groposiciones.es/totales.php?desde=2026-12-01"
-          # El contador de visitas, igual en las cuatro webs. GR Forma lo lleva cuando se publica.
+          # El contador de visitas: cada portada lo carga, su política de seguridad le deja avisar al panel y es el mismo en las cuatro.
+          for web in https://gebrey.es https://grgestor.es https://citras.es https://forma.gebrey.es; do
+            enlaza "${web#https://} (contador)" "$web/" visto.js
+            csp=$( (curl -sS -L -D - -o /tmp/portada --max-time 30 "$web/"; grep -io '<meta[^>]*content-security-policy[^>]*>' /tmp/portada) | tr -d '\r' | grep -io "connect-src[^;]*" | head -n1 || true)
+            printf '%-34s %s\n' "${web#https://} (permiso)" "${csp:-sin política}"
+            [ -z "$csp" ] || [ "$web" = https://gebrey.es ] || grep -qF https://gebrey.es <<<"$csp" || { echo "::error::$web no deja avisar al panel"; fallos=$((fallos + 1)); }
+          done
           for js in https://gebrey.es/assets/js/visto.js https://grgestor.es/visto.js https://citras.es/visto.js https://forma.gebrey.es/assets/js/visto.js; do
             printf '%-34s %s\n' "Contador" "$(curl -sS -f --max-time 30 "$js" 2>/dev/null | md5sum | cut -c1-32) $js"
           done
