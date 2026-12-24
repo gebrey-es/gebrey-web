@@ -13,7 +13,11 @@
       return fetch(location.href);
     }).then(function (r) { return r.text(); }).then(function (t) {
       var nuevo = new DOMParser().parseFromString(t, 'text/html').getElementById('panel');
-      if (nuevo) p.replaceWith(document.importNode(nuevo, true));
+      if (!nuevo) return;
+      var abiertos = [].map.call(p.querySelectorAll('[data-abre][aria-expanded="true"]'), function (b) { return b.getAttribute('data-abre'); });
+      nuevo = document.importNode(nuevo, true);
+      p.replaceWith(nuevo);
+      abiertos.forEach(function (m) { abrir(nuevo.querySelector('[data-abre="' + m + '"]')); });
     }).catch(function () { p.removeAttribute('aria-busy'); if (l) l.textContent = decia; });
   }
   alDia();
@@ -23,6 +27,14 @@
     if (p && Date.now() - abierto > 300000) { abierto = Date.now(); p.setAttribute('data-viejo', '1'); alDia(); }
   });
   var abierto = Date.now();
+
+  // cada mes se abre en sus semanas
+  function abrir(b) {
+    if (!b) return;
+    var si = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', si);
+    b.closest('table').querySelectorAll('[data-de="' + b.getAttribute('data-abre') + '"]').forEach(function (f) { f.hidden = !si; });
+  }
 
   // etiquetas del gráfico: con el ratón, el dedo o el teclado
   var pista = document.getElementById('pista');
@@ -55,7 +67,8 @@
     document.querySelectorAll('[data-instalar]').forEach(function (b) { b.hidden = false; });
   });
   document.addEventListener('click', function (e) {
-    var mas = e.target.closest('[data-mas]'), inst = e.target.closest('[data-instalar]');
+    var mas = e.target.closest('[data-mas]'), inst = e.target.closest('[data-instalar]'), mes = e.target.closest('[data-abre]');
+    if (mes) abrir(mes);
     if (mas) {
       var ocultas = mas.parentNode.querySelectorAll('li[hidden], tr[hidden]');
       [].slice.call(ocultas, 0, +mas.getAttribute('data-mas')).forEach(function (f) { f.hidden = false; });

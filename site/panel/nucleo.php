@@ -146,9 +146,10 @@ function huella(string $de, string $que): string
     return hash_hmac('sha256', $de . '|' . $que, secreto());
 }
 
+/** El día de Canarias; en las pruebas locales, el de PANEL_HOY. */
 function hoy(): string
 {
-    return date('Y-m-d');
+    return en_local() && getenv('PANEL_HOY') ? (string)getenv('PANEL_HOY') : date('Y-m-d');
 }
 
 function dia_mas(string $dia, string $cuanto): string
@@ -210,9 +211,10 @@ function limpiar(): void
     q('DELETE FROM internas WHERE hasta < ?', [time()]);
     q('DELETE FROM sesiones WHERE vista < ?', [time() - SESION_DIAS * 86400]);
     $corte = date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'));
-    foreach (['personas', 'paginas', 'salidas', 'cifras'] as $t) {
+    foreach (['personas', 'paginas', 'salidas'] as $t) {
         q("DELETE FROM $t WHERE dia < ?", [$corte]);
     }
+    q("DELETE FROM cifras WHERE dia < ? AND clave <> 'instalaciones'", [$corte]); // las instalaciones se suman desde el principio
     q('DELETE FROM caidas WHERE hasta IS NOT NULL AND hasta < ?', [strtotime('-' . MESES_GUARDADOS . ' months')]);
 }
 
@@ -225,6 +227,16 @@ function pase_nuevo(string $uso, string $secreto, int $segundos, string $dato = 
 function pase_gastar(string $uso, string $secreto): bool
 {
     return q('DELETE FROM pases WHERE huella = ? AND uso = ? AND caduca >= ?', [huella($uso, $secreto), $uso, time()])->rowCount() === 1;
+}
+
+/** Manda un correo a hola@gebrey.es, el único al que escribe el panel. En local queda en su carpeta de datos. */
+function escribir(string $asunto, string $cuerpo, bool $html = false): bool
+{
+    if (en_local()) {
+        return file_put_contents(carpeta_datos() . '/correo.' . ($html ? 'html' : 'txt'), $html ? "<!-- $asunto -->\n$cuerpo" : $cuerpo) !== false;
+    }
+    return @mail(CORREO, '=?UTF-8?B?' . base64_encode($asunto) . '?=', chunk_split(base64_encode($cuerpo)),
+        "From: GEBREY <hola@gebrey.es>\r\nMIME-Version: 1.0\r\nContent-Type: text/" . ($html ? 'html' : 'plain') . "; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n");
 }
 
 // ---------- sesión ----------
@@ -279,10 +291,37 @@ function conocido(): bool
     return is_string($_COOKIE[CONOCIDO] ?? null) && hash_equals(huella('conocido', CORREO), $_COOKIE[CONOCIDO]);
 }
 
-/** Quien entra en el panel no cuenta como visita: su conexión se salta una semana (se guarda la huella, no la IP). */
+/** Quien entra en el panel no cuenta como visita: su conexión se salta un mes desde la última vez (se guarda la huella, no la IP). */
 function no_contar_esta_ip(): void
 {
-    q('INSERT INTO internas (huella, hasta) VALUES (?, ?) ON CONFLICT(huella) DO UPDATE SET hasta = excluded.hasta', [huella('interna', ip()), time() + 7 * 86400]);
+    q('INSERT INTO internas (huella, hasta) VALUES (?, ?) ON CONFLICT(huella) DO UPDATE SET hasta = excluded.hasta', [huella('interna', ip()), time() + 30 * 86400]);
+}
+
+/** Las redes desde las que Claude abre las webs (platform.claude.com/docs/en/api/ip-addresses, mirado el 24-12-2026). */
+const REDES_CLAUDE = ['160.79.104.0/21', '153.61.208.0/20', '2607:6bc0::/48'];
+
+function en_red(string $ip, string $red): bool
+{
+    [$base, $bits] = explode('/', $red);
+    $a = @inet_pton($ip);
+    $b = inet_pton($base);
+    if ($a === false || strlen($a) !== strlen($b)) {
+        return false;
+    }
+    $enteros = intdiv((int)$bits, 8);
+    $mascara = 0xff << (8 - (int)$bits % 8) & 0xff;
+    return substr($a, 0, $enteros) === substr($b, 0, $enteros) && ($mascara === 0 || (ord($a[$enteros]) & $mascara) === (ord($b[$enteros]) & $mascara));
+}
+
+/** ¿Es una visita de quien lleva las webs (las conexiones que abren el panel) o de Claude? No cuentan. */
+function es_de_casa(): bool
+{
+    foreach (REDES_CLAUDE as $red) {
+        if (en_red((string)($_SERVER['REMOTE_ADDR'] ?? ''), $red)) {
+            return true;
+        }
+    }
+    return valor('SELECT 1 FROM internas WHERE huella = ? AND hasta >= ?', [huella('interna', ip()), time()]) !== null;
 }
 
 function exigir_sesion(): array

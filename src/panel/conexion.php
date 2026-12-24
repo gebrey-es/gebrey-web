@@ -5,11 +5,11 @@ require_once __DIR__ . '/nucleo.php';
 
 const AGENTE = 'GebreyPanel-monitor/1.0 (+https://gebrey.es)';
 
-/** ¿Toca volver a mirar las webs? Solo lo consigue una petición a la vez. */
-function toca_revisar(int $segundos): bool
+/** ¿Toca ya hacer algo que se hace cada tanto? Solo lo consigue una petición a la vez. */
+function toca(string $que, int $segundos): bool
 {
-    q("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('revisadas', '0')");
-    return q("UPDATE ajustes SET valor = ? WHERE clave = 'revisadas' AND CAST(valor AS INTEGER) <= ?", [(string)time(), time() - $segundos])->rowCount() === 1;
+    q("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES (?, '0')", [$que]);
+    return q('UPDATE ajustes SET valor = ? WHERE clave = ? AND CAST(valor AS INTEGER) <= ?', [(string)time(), $que, time() - $segundos])->rowCount() === 1;
 }
 
 function abrir_url(string $url, int $segundos, array $cabeceras = [])
@@ -156,6 +156,9 @@ function traer_totales(string $sitio): string
         }
     }
     foreach ($lista('ingresos') as $x) {
+        if (in_array($x['fuente'] ?? '', ['admob', 'adsense'], true)) {
+            continue; // los anuncios se suman con las estadísticas, que traen lo ganado sin redondear
+        }
         $producto = mb_substr((string)($x['producto'] ?? 'Otro'), 0, 60);
         q("INSERT INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, 'cts', ?) ON CONFLICT(sitio, dia, clave) DO UPDATE SET valor = valor + excluded.valor", [$sitio, $x['dia'], 'ingresos:' . $producto, $producto, (int)($x['cts'] ?? 0)]);
     }
@@ -191,7 +194,7 @@ function poner_al_dia(): void
             poner_ajuste('totales_error:' . $k, $error);
         }
     }
-    if (toca_revisar(60)) {
+    if (toca('revisadas', 60)) {
         revisar_webs();
     }
     limpiar();

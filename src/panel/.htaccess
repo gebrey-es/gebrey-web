@@ -2,9 +2,11 @@
 Options -Indexes
 DirectoryIndex index.php
 AddType application/manifest+json .webmanifest
-<FilesMatch "^(nucleo|cuentas|estadisticas|conexion|llaves|vista)\.php$">
+<FilesMatch "^(nucleo|cuentas|estadisticas|negocio|informes|conexion|llaves|vista)\.php$">
   Require all denied
 </FilesMatch>
+# las pestañas de antes: ahora todo está en una página
+RedirectMatch 303 ^/panel/(apps|publicidad)\.php$ /panel/
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
