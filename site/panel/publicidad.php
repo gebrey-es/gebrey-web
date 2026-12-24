@@ -6,11 +6,10 @@ require __DIR__ . '/estadisticas.php';
 
 exigir_sesion();
 $p = isset(PERIODOS_APPS[$_GET['p'] ?? '']) ? (string)$_GET['p'] : '30';
-$leido = leida('admob', 'adsense');
-$fin = $leido ? date('Y-m-d', $leido) : hoy();
+$fin = ultimo_dia_anuncios();
 cabecera('Publicidad');
 abrir_panel();
-arriba('publicidad.php', 'Publicidad', $leido ? '<span class="gris" data-al-dia>Leído ' . e(cuando($leido)) . '</span>' : '', $p, [], PERIODOS_APPS);
+arriba('publicidad.php', 'Publicidad', $fin ? '<span class="gris" data-al-dia>Datos hasta el ' . e(dia_corto($fin)) . '</span>' : '', $p, [], PERIODOS_APPS);
 
 /** Las sumas de AdMob y AdSense juntas y lo ganado con cada uno. */
 function anuncios(string $a, string $b): array
@@ -27,11 +26,10 @@ function anuncios(string $a, string $b): array
     return $r;
 }
 
-if (!$leido):
+if (!$fin):
     echo '<p class="vacio">Todavía sin datos de AdMob ni de AdSense.</p>';
 else:
-    [$a, $b] = tramo($p, false, $fin);
-    [$aa, $ab] = tramo($p, true, $fin);
+    [$a, $b, $aa, $ab] = periodo($p, $fin);
     $x = anuncios($a, $b);
     $primero = min(primer_dato('admob:%') ?? '9', primer_dato('adsense:%') ?? '9');
     $y = $primero <= $aa ? anuncios($aa, $ab) : null;

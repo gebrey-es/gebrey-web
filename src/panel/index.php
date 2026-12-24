@@ -40,7 +40,7 @@ if ($web === null || $mide($web)):
     </dl><?php
     if ($p !== 'hoy') {
         grafico(serie($p, fn($a, $b) => personas_entre($web, $a, $b)), por('Personas', $p), ['vuelven' => ['v', 'Vuelven'], 'primera' => ['p', 'Primera vez']],
-            ['Personas' => 'personas', 'Vuelven' => 'vuelven', 'Primera vez' => 'primera', 'Páginas' => 'vistas']);
+            ['Personas' => 'personas', 'Vuelven' => 'vuelven', 'Por primera vez' => 'primera', 'Páginas' => 'vistas']);
     }
     if (!$x['personas']) {
         echo '<p class="vacio">Sin visitas en este periodo.</p>';

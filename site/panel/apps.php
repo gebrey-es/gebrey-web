@@ -8,7 +8,7 @@ exigir_sesion();
 $p = isset(PERIODOS_APPS[$_GET['p'] ?? '']) ? (string)$_GET['p'] : '7';
 $apps = objetos('play:');
 $app = is_string($_GET['app'] ?? null) && isset($apps['play:' . $_GET['app']]) ? $_GET['app'] : null;
-$fin = ultimo_dia_play();
+$fin = ultimo_dia_play($app ? "play:$app" : 'play:%');
 cabecera($app ? $apps["play:$app"] : 'Apps');
 abrir_panel();
 arriba('apps.php', $app ? $apps["play:$app"] : 'Apps en Google Play', $fin ? '<span class="gris" data-al-dia>Datos hasta el ' . e(dia_corto($fin)) . '</span>' : '', $p, ['app' => $app], PERIODOS_APPS);
@@ -16,8 +16,7 @@ arriba('apps.php', $app ? $apps["play:$app"] : 'Apps en Google Play', $fin ? '<s
 if (!$fin):
     echo '<p class="vacio">Todavía sin datos de Google Play.</p>';
 else:
-    [$a, $b] = tramo($p, false, $fin);
-    [$aa, $ab] = tramo($p, true, $fin);
+    [$a, $b, $aa, $ab] = periodo($p, $fin);
     $sitio = $app ? "play:$app" : 'play:%';
     $x = sumas($sitio, $a, $b);
     $y = (string)primer_dato($sitio) <= $aa ? sumas($sitio, $aa, $ab) : null;
@@ -25,10 +24,7 @@ else:
     $dif = fn(string $k) => $y === null ? null : $n($k) - ($y[$k] ?? 0);
     $tienen = nivel($sitio, 'activas', $b) ?? 0;
     $tenian = nivel($sitio, 'activas', dia_mas($a, '-1 day'));
-    $ganado = 0;
-    foreach ($app ? [$apps[$sitio]] : $apps as $nombre) {
-        $ganado += anuncios_de($nombre, $a, $b);
-    }
+    $ganado = $app ? anuncios_de($apps[$sitio], $a, $b) : sumas('admob:%', $a, $b)['micros'] ?? 0;
     echo '<dl class="cifras">',
         cifra('Instalaciones', num($n('instalaciones')), $dif('instalaciones')),
         cifra('Dispositivos activos', num($tienen), $tenian === null ? null : $tienen - $tenian),
@@ -41,7 +37,7 @@ else:
     if ($app || $n('fallos') || $n('bloqueos')) {
         echo cifra('Fallos', num($n('fallos') + $n('bloqueos')));
     }
-    echo cifra('Anuncios', dinero($ganado)), '</dl>';
+    echo $ganado === null ? '' : cifra('Anuncios', dinero($ganado)), '</dl>';
 
     $serie = serie($p, fn($a, $b) => sumas($sitio, $a, $b) + ['instalaciones' => 0, 'desinstalaciones' => 0, 'visitas' => 0] + ['tienen' => nivel($sitio, 'activas', $b) ?? 0], $fin);
     echo '<div class="dos">';

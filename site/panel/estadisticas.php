@@ -21,10 +21,21 @@ function donde(string $sitio): string
     return str_ends_with($sitio, '%') ? 'sitio LIKE ?' : 'sitio = ?';
 }
 
-/** [sitio => nombre] de todo lo que ha dado datos de una fuente. */
+/**
+ * [desde, hasta, desde, hasta]: el periodo que acaba ese día y el anterior, del mismo largo. Los 12 meses empiezan el
+ * día 1, como el gráfico, para que sus meses sumen lo que dicen las cifras.
+ */
+function periodo(string $p, string $fin): array
+{
+    $a = trozos($p, $fin)[0][0];
+    $dias = (int)round((strtotime($fin . ' 12:00') - strtotime($a . ' 12:00')) / 86400) + 1;
+    return [$a, $fin, dia_mas($a, "-$dias days"), dia_mas($a, '-1 day')];
+}
+
+/** [sitio => nombre] de todo lo que ha dado datos de una fuente, con el último nombre que ha tenido. */
 function objetos(string $fuente): array
 {
-    return array_column(filas('SELECT sitio, MAX(nombre) nombre FROM cifras WHERE sitio LIKE ? GROUP BY sitio ORDER BY 2', [$fuente . '%']), 'nombre', 'sitio');
+    return array_column(filas('SELECT sitio, nombre, MAX(dia) FROM cifras WHERE sitio LIKE ? GROUP BY sitio ORDER BY 2', [$fuente . '%']), 'nombre', 'sitio');
 }
 
 /** La suma de cada métrica entre dos días. */
@@ -45,22 +56,32 @@ function primer_dato(string $sitio): ?string
     return valor('SELECT MIN(dia) FROM cifras WHERE ' . donde($sitio), [$sitio]);
 }
 
-/** El último día del que Google Play ha dado datos. */
-function ultimo_dia_play(): ?string
+/**
+ * El último día del que Google Play ha dado datos de esa app o de todas: si una va unos días por detrás, el suyo, para que
+ * lo que falta no parezca una bajada. Una que lleva semanas sin datos no cuenta.
+ */
+function ultimo_dia_play(string $sitio): ?string
 {
-    return valor("SELECT MAX(dia) FROM cifras WHERE sitio LIKE 'play:%' AND clave = 'activas'");
+    $dias = array_column(filas("SELECT MAX(dia) d FROM cifras WHERE " . donde($sitio) . " AND clave = 'activas' GROUP BY sitio", [$sitio]), 'd');
+    return $dias ? min(array_filter($dias, fn($d) => $d >= dia_mas(max($dias), '-10 days'))) : null;
 }
 
-/** Cuándo leyó GR Gestor Plus por última vez alguna de estas fuentes. */
-function leida(string ...$fuentes): int
+/**
+ * El último día entero de los anuncios que hay de las dos fuentes. Cuentan los días de Los Ángeles: el de la lectura va a
+ * medias. Si una deja de leerse, los periodos acaban donde se quedó, en vez de seguir con ceros.
+ */
+function ultimo_dia_anuncios(): ?string
 {
-    return max([0, ...array_values(array_intersect_key((array)json_decode(ajuste('leidas', '{}'), true), array_flip($fuentes)))]);
+    $t = array_filter(array_map('intval', array_intersect_key((array)json_decode(ajuste('leidas', '{}'), true), ['admob' => 0, 'adsense' => 0])));
+    return $t ? (new DateTimeImmutable('@' . min($t)))->setTimezone(new DateTimeZone('America/Los_Angeles'))->modify('-1 day')->format('Y-m-d') : null;
 }
 
-/** Lo ganado por la app con AdMob entre dos días (en AdMob, la app se llama igual que en Google Play). */
-function anuncios_de(string $nombre, string $a, string $b): int
+/** Lo ganado por la app con AdMob entre dos días (en AdMob se llama igual que en Google Play), o null si allí no está. */
+function anuncios_de(string $nombre, string $a, string $b): ?int
 {
-    return (int)valor("SELECT COALESCE(SUM(valor), 0) FROM cifras WHERE sitio LIKE 'admob:%' AND nombre = ? AND clave = 'micros' AND dia BETWEEN ? AND ?", [$nombre, $a, $b]);
+    static $admob = null;
+    $suyas = array_keys($admob ??= objetos('admob:'), $nombre, true);
+    return $suyas ? array_sum(array_map(fn($s) => sumas($s, $a, $b)['micros'] ?? 0, $suyas)) : null;
 }
 
 /** Las métricas «pais:ES» u «origen:Other» como lista, de más a menos; lo que Google no detalla, al final. */
@@ -85,6 +106,8 @@ function detalle(array $sumas, string $que, array $nombres, int $total = 0): arr
         return [];
     }
     arsort($r);
-    $sin += max(0, $total - $dicho);
-    return array_map(fn($k, $n) => ['nombre' => (string)$k, 'n' => $n], array_keys($r + ['Sin detallar' => $sin]), array_values($r + ['Sin detallar' => $sin]));
+    if ($sin += max(0, $total - $dicho)) {
+        $r['Sin detallar'] = $sin;
+    }
+    return array_map(fn($k, $n) => ['nombre' => (string)$k, 'n' => $n], array_keys($r), $r);
 }

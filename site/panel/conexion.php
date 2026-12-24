@@ -84,12 +84,12 @@ function revisar_webs(): void
     bd()->commit();
 }
 
-/** Desde qué día se piden las estadísticas: Google corrige hasta el mes anterior al último día que había dado. */
+/** Desde qué día se piden las estadísticas: Google corrige hasta el mes anterior al último día que había dado. Si falta alguna fuente, todo: la primera vez trae su historia. */
 function estadisticas_desde(): string
 {
     $todo = date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'));
-    $ultimo = valor("SELECT MIN(d) FROM (SELECT MAX(dia) d FROM cifras WHERE sitio LIKE '%:%' GROUP BY substr(sitio, 1, instr(sitio, ':')))");
-    return $ultimo === null ? $todo : max($todo, dia_mas($ultimo, '-75 days'));
+    $ultimos = array_column(filas("SELECT MAX(dia) d FROM cifras WHERE sitio LIKE '%:%' GROUP BY substr(sitio, 1, instr(sitio, ':'))"), 'd');
+    return count($ultimos) < count(FUENTES) ? $todo : max($todo, dia_mas(min($ultimos), '-75 days'));
 }
 
 /** Guarda las estadísticas de Google Play, AdMob y AdSense que trae GR Gestor Plus, desde ese día. */

@@ -5,7 +5,7 @@ require_once __DIR__ . '/nucleo.php';
 
 const PERIODOS = ['hoy' => ['Hoy', 1], '7' => ['7 días', 7], '30' => ['30 días', 30], '90' => ['90 días', 90], '365' => ['12 meses', 365]];
 
-/** [desde, hasta] del periodo y del anterior, del mismo largo. $fin: su último día, si no es hoy. */
+/** [desde, hasta] del periodo o del anterior, del mismo largo. $fin: su último día, si no es hoy. */
 function tramo(string $p, bool $anterior = false, ?string $fin = null): array
 {
     $n = PERIODOS[$p][1];
