@@ -2,7 +2,7 @@
   "id": "/panel/",
   "name": "Webs de GEBREY",
   "short_name": "Webs GR",
-  "description": "Panel de las webs de GEBREY.",
+  "description": "Todo el negocio de GEBREY.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

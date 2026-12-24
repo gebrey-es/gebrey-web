@@ -58,13 +58,7 @@ if (es_post()) {
 function mandar_codigo(string $codigo): void
 {
     $bonito = substr($codigo, 0, 4) . ' ' . substr($codigo, 4);
-    if (en_local()) {
-        file_put_contents(carpeta_datos() . '/correo.txt', $codigo);
-        return;
-    }
-    $asunto = '=?UTF-8?B?' . base64_encode("$bonito es tu código del panel de GEBREY") . '?=';
-    $cuerpo = "Tu código para entrar en el panel de las webs:\n\n$bonito\n\nVale 15 minutos y una sola vez. Si no lo has pedido tú, no hagas nada.\n";
-    @mail(CORREO, $asunto, $cuerpo, "From: GEBREY <hola@gebrey.es>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n");
+    escribir("$bonito es tu código del panel de GEBREY", en_local() ? $codigo : "Tu código para entrar en el panel de las webs:\n\n$bonito\n\nVale 15 minutos y una sola vez. Si no lo has pedido tú, no hagas nada.\n");
 }
 
 cabecera('Entrar', 'puerta', false);

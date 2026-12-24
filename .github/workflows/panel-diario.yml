@@ -1,0 +1,19 @@
+# Cada día, el panel de gebrey.es/panel/ se pone al día y manda a hola@gebrey.es los informes que toquen: el de cada
+# trimestre y el del año, desde el día 8 del mes siguiente. Aquí solo se le avisa; lo que hace está en src/panel/tareas.php.
+name: Panel · cada día
+
+on:
+  schedule:
+    - cron: "40 13 * * *"
+  workflow_dispatch:
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar al panel
+        run: |
+          respuesta=$(curl -sS -f --max-time 150 --retry 2 --retry-delay 20 -X POST -d '' https://gebrey.es/panel/tareas.php)
+          echo "$respuesta"
+          case "$respuesta" in ok|ya) ;; *) echo "::error::El panel no ha contestado lo que se espera"; exit 1 ;; esac

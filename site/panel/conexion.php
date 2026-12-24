@@ -5,11 +5,11 @@ require_once __DIR__ . '/nucleo.php';
 
 const AGENTE = 'GebreyPanel-monitor/1.0 (+https://gebrey.es)';
 
-/** ¿Toca volver a mirar las webs? Solo lo consigue una petición a la vez. */
-function toca_revisar(int $segundos): bool
+/** ¿Toca ya hacer algo que se hace cada tanto? Solo lo consigue una petición a la vez. */
+function toca(string $que, int $segundos): bool
 {
-    q("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('revisadas', '0')");
-    return q("UPDATE ajustes SET valor = ? WHERE clave = 'revisadas' AND CAST(valor AS INTEGER) <= ?", [(string)time(), time() - $segundos])->rowCount() === 1;
+    q("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES (?, '0')", [$que]);
+    return q('UPDATE ajustes SET valor = ? WHERE clave = ? AND CAST(valor AS INTEGER) <= ?', [(string)time(), $que, time() - $segundos])->rowCount() === 1;
 }
 
 function abrir_url(string $url, int $segundos, array $cabeceras = [])
@@ -136,6 +136,9 @@ function traer_totales(string $sitio): string
         return $codigo === 404 ? 'Aún no da sus cifras' : ($codigo === 0 ? 'No responde' : 'Respuesta ' . $codigo);
     }
     $lista = fn(string $k) => array_filter(is_array($d[$k] ?? null) ? $d[$k] : [], fn($x) => is_array($x) && es_dia($x['dia'] ?? null) && $x['dia'] >= $desde);
+    if ($est && array_filter($lista('ingresos'), fn($x) => !isset($x['fuente']))) {
+        return 'Sus ingresos no dicen de dónde vienen'; // sin saberlo, los anuncios se contarían dos veces
+    }
     bd()->beginTransaction();
     foreach (['personas', 'paginas', 'cifras'] as $t) {
         q("DELETE FROM $t WHERE sitio = ? AND dia >= ?", [$sitio, $desde]);
@@ -156,6 +159,9 @@ function traer_totales(string $sitio): string
         }
     }
     foreach ($lista('ingresos') as $x) {
+        if (in_array($x['fuente'] ?? '', ['admob', 'adsense'], true)) {
+            continue; // los anuncios se suman con las estadísticas, que traen lo ganado sin redondear
+        }
         $producto = mb_substr((string)($x['producto'] ?? 'Otro'), 0, 60);
         q("INSERT INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, 'cts', ?) ON CONFLICT(sitio, dia, clave) DO UPDATE SET valor = valor + excluded.valor", [$sitio, $x['dia'], 'ingresos:' . $producto, $producto, (int)($x['cts'] ?? 0)]);
     }
@@ -191,7 +197,7 @@ function poner_al_dia(): void
             poner_ajuste('totales_error:' . $k, $error);
         }
     }
-    if (toca_revisar(60)) {
+    if (toca('revisadas', 60)) {
         revisar_webs();
     }
     limpiar();

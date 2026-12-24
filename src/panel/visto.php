@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/conexion.php';
 
-const ROBOT = '/(?<!cu)bot|crawl|spider|slurp|preview|fetch|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|scan|http-client|axios|okhttp/i';
+const ROBOT = '/(?<!cu)bot|crawl|spider|slurp|preview|fetch|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|scan|http-client|axios|okhttp|claude|anthropic/i';
 
 header('Cache-Control: no-store');
 if (!es_post()) {
@@ -24,13 +24,13 @@ if (!is_array($d) || $ua === '' || preg_match(ROBOT, $ua)) {
     exit;
 }
 try {
-    if (!valor('SELECT 1 FROM internas WHERE huella = ? AND hasta >= ?', [huella('interna', ip()), time()]) && !frenar('visto|' . ip(), 600, 3600)) {
+    if (!es_de_casa() && !frenar('visto|' . ip(), 600, 3600)) {
         apuntar($sitio, $d, $ua);
     }
     // sin hacer esperar a nadie: cada cuarto de hora se mira si las webs responden
     if (function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request')) {
         function_exists('litespeed_finish_request') ? litespeed_finish_request() : fastcgi_finish_request();
-        if (toca_revisar(900)) {
+        if (toca('revisadas', 900)) {
             revisar_webs();
         }
     }

@@ -44,10 +44,17 @@ cabecera('Ajustes');
   <?php endforeach; ?></ul><?php endif; ?>
 </section>
 <section class="ficha">
-  <h2>No contar mis visitas en este aparato</h2>
-  <ul class="aparatos"><?php foreach (webs() as $w): if (isset($w['casa'])): ?>
-    <li><b><?= e($w['nombre']) ?></b><a class="boton suave" href="<?= e($w['url']) ?>?visto=no" target="_blank" rel="noopener">No contar <?= icono('fuera') ?></a></li>
-  <?php endif; endforeach; ?></ul>
+  <h2>Visitas que no cuentan</h2>
+  <ul class="aparatos">
+    <li><span><b>Esta conexión</b><small>Hasta el <?= e(dia_corto(date('Y-m-d', (int)valor('SELECT hasta FROM internas WHERE huella = ?', [huella('interna', ip())])))) ?></small></span></li>
+    <li><span><b>Claude</b><small>Siempre</small></span></li>
+  </ul>
+</section>
+<section class="ficha">
+  <h2>No contar nunca este aparato</h2>
+  <ul class="aparatos"><?php foreach (webs_con_visitas() as $w): $casa = isset($w['casa']); ?>
+    <li><b><?= e($w['nombre']) ?></b><a class="boton suave" href="<?= e($casa ? $w['url'] . '?visto=no' : $w['panel']) ?>" target="_blank" rel="noopener"><?= $casa ? 'No contar' : 'Entrar en su panel' ?> <?= icono('fuera') ?></a></li>
+  <?php endforeach; ?></ul>
 </section>
 <section class="ficha">
   <h2>Sesión</h2>

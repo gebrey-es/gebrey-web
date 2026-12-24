@@ -64,8 +64,9 @@ jobs:
           }
           pagina "Panel de las webs" https://gebrey.es/panel/
           grep -q 'name="correo"' /tmp/pagina || { echo "::error::El panel no enseña la entrada"; fallos=$((fallos + 1)); }
-          for v in apps publicidad; do estado "Panel ($v, sin entrar)" 303 "https://gebrey.es/panel/$v.php"; done
-          for v in nucleo estadisticas; do estado "Panel ($v.php)" 403 "https://gebrey.es/panel/$v.php"; done
+          for v in web app informe apps publicidad; do estado "Panel ($v, sin entrar)" 303 "https://gebrey.es/panel/$v.php"; done
+          estado "Panel (lo de cada día, sin avisar)" 405 https://gebrey.es/panel/tareas.php
+          for v in nucleo negocio informes; do estado "Panel ($v.php)" 403 "https://gebrey.es/panel/$v.php"; done
           estado "Panel (datos)" 403 https://gebrey.es/panel/datos/panel.sqlite
           estado "Panel (vale inventado)" 403 "https://gebrey.es/panel/vale.php?v=$(printf 'a%.0s' $(seq 43))"
           estado "Panel (visita de otra web)" 403 -X POST -H 'Origin: https://example.com' -d '{}' https://gebrey.es/panel/visto.php

@@ -1,7 +1,7 @@
 <?php
-// Lo común de las páginas del panel: cabecera, listas y gráfico.
+// Lo común de las páginas del panel: cabecera, tablas de contadores, listas y gráfico.
 declare(strict_types=1);
-require_once __DIR__ . '/cuentas.php';
+require_once __DIR__ . '/negocio.php';
 
 const ICONOS = [
     'ajustes' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -11,6 +11,7 @@ const ICONOS = [
     'huella' => '<path d="M4 13v-2a8 8 0 0 1 16 0v2M7 15v-4a5 5 0 0 1 10 0v3c0 1.9-.3 3.7-.8 5.4M10 20c.7-1.5 1-3.2 1-5v-4a1 1 0 0 1 2 0v4c0 2.3-.5 4.5-1.4 6.5M6.8 19c.2-.7.2-1.3.2-2"/>',
     'fuera' => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     'atras' => '<path d="M15 5l-7 7 7 7"/>',
+    'abrir' => '<path d="m9 5 7 7-7 7"/>',
     'instalar' => '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/>',
 ];
 
@@ -128,14 +129,108 @@ function grafico(array $serie, string $titulo, array $partes, array $columnas, b
     echo '</tbody></table></div>' . (count($serie) > 10 ? '<button type="button" class="boton suave" data-mas="10">Ver más</button>' : '') . '</details></section>';
 }
 
-/** Una cifra grande con lo que cambia frente al periodo anterior (si había datos). */
-function cifra(string $nombre, string $valor, ?int $dif = null, string $junto = '', string $como = 'num'): string
+function cifra(string $nombre, string $valor, string $junto = ''): string
 {
-    $d = $dif === null ? '' : '<span class="dif ' . ($dif > 0 ? 'sube' : ($dif < 0 ? 'baja' : '')) . '">' . ($dif === 0 ? 'Igual' : ($dif > 0 ? '▲ ' : '▼ ') . e($como(abs($dif)))) . '</span>';
-    return '<div class="cifra"><dt>' . e($nombre) . '</dt><dd>' . e($valor) . ($junto !== '' ? ' <small>' . e($junto) . '</small>' : '') . '</dd>' . $d . '</div>';
+    return '<div class="cifra"><dt>' . e($nombre) . '</dt><dd>' . e($valor) . ($junto !== '' ? ' <small>' . e($junto) . '</small>' : '') . '</dd></div>';
 }
 
-const PESTANAS = ['./' => 'Webs', 'apps.php' => 'Apps', 'publicidad.php' => 'Publicidad'];
+/** Lo que pone encima de cada contador: [clave => [nombre, desde cuándo]]. */
+function columnas(array $tramos): array
+{
+    $r = [];
+    foreach ($tramos as $k => [$a]) {
+        $r[$k] = match ($k) {
+            'hoy' => ['Hoy', dia_corto($a)],
+            'semana' => ['Semana', 'desde ' . dia_corto($a)],
+            'mes' => ['Mes', 'desde ' . dia_corto($a)],
+            'ano' => ['Año', 'desde ' . dia_corto($a)],
+            default => ['Total', 'desde el inicio'],
+        };
+    }
+    return $r;
+}
+
+/**
+ * Una tabla de contadores. En el móvil, el nombre de cada fila va encima de sus cifras. $filas: [[nombre, cifras, clase, mes]], ya
+ * en HTML; las que llevan mes son sus semanas y salen al abrirlo (panel.js). Las que pasan de diez esperan a «Ver más».
+ */
+function tabla(string $titulo, array $columnas, array $filas, string $lado = ''): void
+{
+    $quedan = 10;
+    echo '<section class="ficha"><div class="fila"><h2>' . e($titulo) . '</h2>' . $lado . '</div><table class="conta" style="--cuantas:' . count($columnas) . '"><thead><tr><th></th>';
+    foreach ($columnas as [$n, $debajo]) {
+        echo '<th scope="col">' . e($n) . ($debajo !== '' ? '<small>' . e($debajo) . '</small>' : '') . '</th>';
+    }
+    echo '</tr></thead><tbody>';
+    foreach ($filas as $f) {
+        [$nombre, $cifras, $clase] = $f;
+        $esconde = isset($f[3]) || ($clase === '' && $quedan-- <= 0);
+        echo '<tr class="' . $clase . '"' . (isset($f[3]) ? ' data-de="' . e($f[3]) . '"' : '') . ($esconde ? ' hidden' : '') . '><th scope="row">' . $nombre . '</th><td>' . implode('</td><td>', $cifras) . '</td></tr>';
+    }
+    echo '</tbody></table>' . ($quedan < 0 ? '<button type="button" class="boton suave" data-mas="10">Ver más</button>' : '') . '</section>';
+}
+
+/** Las filas de una tabla con una medida repartida (por web, por app…) y su total al final. $enlace: a dónde lleva cada una. */
+function filas_de(string $medida, array $repartida, ?callable $enlace = null, string $total = 'Total'): array
+{
+    $r = [];
+    $suma = [];
+    foreach ($repartida as $k => [$nombre, $n]) {
+        $r[] = [$enlace ? $enlace((string)$k, $nombre) : e($nombre), array_map(fn($x) => escrita($medida, $x), $n), ''];
+        foreach ($n as $t => $x) {
+            $suma[$t] = $x === null && ($suma[$t] ?? null) === null ? null : ($suma[$t] ?? 0) + (int)$x;
+        }
+    }
+    if ($total !== '' && $r) {
+        $r[] = [e($total), array_map(fn($x) => escrita($medida, $x), $suma), 'total'];
+    }
+    return $r;
+}
+
+/** Lo sumado y, debajo, lo que va acumulado. */
+function con_acumulado(array $medidas): array
+{
+    return array_map(fn($m, $x) => escrita($m, $x[0]) . ($x[1] === null ? '' : '<small>' . escrita($m, $x[1]) . '</small>'), array_keys($medidas), $medidas);
+}
+
+/** El progreso de unas medidas en un tramo, por semanas o por meses que se abren en semanas, con lo que va acumulado. */
+function desglose(string $titulo, array $medidas, array $tramo, bool $por_meses, array $sitios = []): void
+{
+    $filas = [];
+    $tramos = $por_meses ? meses(...$tramo) : semanas(...$tramo);
+    foreach (progreso($medidas, $tramos, $sitios) as $i => $x) {
+        [$de, $al] = $tramos[$i];
+        if (!$filas && !array_filter($x, fn($y) => $y[0] !== null)) {
+            continue; // todavía no se medía nada de esto
+        }
+        if (!$por_meses) {
+            $filas[] = [e(dias_de($de, $al)), con_acumulado($x), ''];
+            continue;
+        }
+        $mes = substr($de, 0, 7);
+        $filas[] = ['<button type="button" class="abre" data-abre="' . $mes . '" aria-expanded="false">' . icono('abrir') . ' ' . e(MESES_LARGOS[(int)substr($de, 5, 2) - 1]) . '</button>', con_acumulado($x), 'mes'];
+        $semanas = semanas($de, $al);
+        foreach (progreso($medidas, $semanas, $sitios, array_map(fn($y) => (int)$y[1] - (int)$y[0], $x)) as $j => $y) {
+            $filas[] = [e(dias_de(...$semanas[$j])), con_acumulado($y), 'semana', $mes];
+        }
+    }
+    // el total es lo último acumulado, menos en las instalaciones, que traen las de otros años
+    $filas[] = ['Total', array_map(fn($m) => escrita($m, contar($m, [$tramo], $sitios)[0]) . ($m === 'instalaciones' ? '<small>' . num(instaladas($sitios, $tramo[1])) . '</small>' : ''), $medidas), 'total'];
+    tabla($titulo, array_map(fn($m) => [MEDIDAS[$m][0], ''], $medidas), $filas, '<span class="gris clave"><b>' . ($por_meses ? 'Mes' : 'Semana') . '</b> · acumulado</span>');
+}
+
+/** El acumulado de una medida, semana a semana. */
+function grafico_acumulado(string $titulo, string $medida, array $tramo): void
+{
+    $serie = [];
+    $tramos = semanas(...$tramo);
+    foreach (progreso([$medida], $tramos) as $i => [$medida => [$n, $van]]) {
+        if ($n !== null) {
+            $serie[] = ['corto' => dia_corto($tramos[$i][0]), 'largo' => dias_de(...$tramos[$i]), 'antes' => $van - $n, 'n' => $n, 'van' => $van];
+        }
+    }
+    grafico($serie, $titulo, ['antes' => ['a', 'Hasta la semana anterior'], 'n' => ['p', 'De la semana']], ['Acumulado' => 'van', 'De la semana' => 'n'], MEDIDAS[$medida][4] === 'dinero');
+}
 
 /** Una dirección del panel, sin lo que va vacío. */
 function direccion(string $pagina, array $datos): string
@@ -143,19 +238,30 @@ function direccion(string $pagina, array $datos): string
     return $pagina . '?' . http_build_query(array_filter($datos, fn($x) => $x !== null && $x !== ''));
 }
 
-/** Lo de arriba de cada pantalla: las pestañas, el título y los periodos. $de: la app o la web que se ve, si es una. */
-function arriba(string $pestana, string $titulo, string $lado, string $p, array $de = [], array $periodos = PERIODOS): void
+/** El título de una web o de una app, con la vuelta al panel. */
+function arriba(string $titulo, string $lado): void
 {
-    echo '<nav class="pestanas" aria-label="Panel">';
-    foreach (PESTANAS as $pagina => $n) {
-        echo '<a href="' . e(direccion($pagina, ['p' => $p])) . '"' . ($pagina === $pestana ? ' aria-current="page"' : '') . '>' . e($n) . '</a>';
+    echo '<div class="fila"><h1><a class="redondo" href="./" aria-label="Volver">' . icono('atras') . '</a> ' . e($titulo) . '</h1>' . $lado . '</div>';
+}
+
+/** Botones para elegir una cosa entre varias: [valor => nombre]. */
+function elegir(string $nombre, array $opciones, string $puesta, callable $enlace): string
+{
+    $r = '';
+    foreach ($opciones as $k => $n) {
+        $r .= '<a href="' . e($enlace((string)$k)) . '"' . ((string)$k === $puesta ? ' aria-current="true"' : '') . '>' . e($n) . '</a>';
     }
-    echo '</nav><div class="fila"><h1>' . (array_filter($de) ? '<a class="redondo" href="' . e(direccion($pestana, ['p' => $p])) . '" aria-label="Volver">' . icono('atras') . '</a> ' : '') . e($titulo) . '</h1>' . $lado . '</div>';
-    echo '<nav class="periodos" aria-label="Periodo">';
-    foreach ($periodos as $k => [$n]) {
-        echo '<a href="' . e(direccion($pestana, $de + ['p' => $k])) . '"' . ((string)$k === $p ? ' aria-current="true"' : '') . '>' . e($n) . '</a>';
+    return '<nav class="periodos" aria-label="' . e($nombre) . '">' . $r . '</nav>';
+}
+
+/** Las webs que no funcionan, con desde cuándo. */
+function avisos(?string $web = null): void
+{
+    foreach (filas("SELECT e.sitio, e.detalle, c.desde FROM estado e LEFT JOIN caidas c ON c.sitio = e.sitio AND c.hasta IS NULL WHERE e.estado = 'mal'") as $x) {
+        if (isset(webs()[$x['sitio']]) && ($web === null || $web === $x['sitio'])) {
+            echo '<p class="error" role="alert">' . icono('mal') . ' <span><b>' . e(webs()[$x['sitio']]['nombre']) . '</b> no funciona' . ($x['desde'] ? ' desde ' . e(cuando((int)$x['desde'])) : '') . '. ' . e($x['detalle']) . '.</span></p>';
+        }
     }
-    echo '</nav>';
 }
 
 /** El principio de lo que cambia al ponerse al día (panel.js). */
