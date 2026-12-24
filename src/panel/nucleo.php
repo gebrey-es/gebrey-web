@@ -214,7 +214,8 @@ function limpiar(): void
     foreach (['personas', 'paginas', 'salidas'] as $t) {
         q("DELETE FROM $t WHERE dia < ?", [$corte]);
     }
-    q("DELETE FROM cifras WHERE dia < ? AND clave <> 'instalaciones'", [$corte]); // las instalaciones se suman desde el principio
+    // lo que gana y suma cada año se queda; de Google Play y los anuncios se va el detalle
+    q("DELETE FROM cifras WHERE dia < ? AND sitio LIKE '%:%' AND clave NOT IN ('instalaciones', 'micros')", [$corte]);
     q('DELETE FROM caidas WHERE hasta IS NOT NULL AND hasta < ?', [strtotime('-' . MESES_GUARDADOS . ' months')]);
 }
 

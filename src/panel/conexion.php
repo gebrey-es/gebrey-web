@@ -136,6 +136,9 @@ function traer_totales(string $sitio): string
         return $codigo === 404 ? 'Aún no da sus cifras' : ($codigo === 0 ? 'No responde' : 'Respuesta ' . $codigo);
     }
     $lista = fn(string $k) => array_filter(is_array($d[$k] ?? null) ? $d[$k] : [], fn($x) => is_array($x) && es_dia($x['dia'] ?? null) && $x['dia'] >= $desde);
+    if ($est && array_filter($lista('ingresos'), fn($x) => !isset($x['fuente']))) {
+        return 'Sus ingresos no dicen de dónde vienen'; // sin saberlo, los anuncios se contarían dos veces
+    }
     bd()->beginTransaction();
     foreach (['personas', 'paginas', 'cifras'] as $t) {
         q("DELETE FROM $t WHERE sitio = ? AND dia >= ?", [$sitio, $desde]);

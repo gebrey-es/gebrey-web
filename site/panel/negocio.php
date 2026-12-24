@@ -81,30 +81,49 @@ function dias_de(string $a, string $b): string
     return $a === $b ? dia_corto($a) : (substr($a, 0, 7) === substr($b, 0, 7) ? (int)substr($a, 8) : dia_corto($a)) . '–' . dia_corto($b);
 }
 
-/** El último día del que Google Play ha dado datos de alguna app. */
-function ultimo_dia_play(): ?string
+/** Una condición más: solo los de esas webs o apps. */
+function en_sitios(array $sitios): string
 {
-    return valor("SELECT MAX(dia) FROM cifras WHERE sitio LIKE 'play:%' AND clave = 'activas'");
+    return $sitios ? ' AND sitio IN (' . implode(', ', array_fill(0, count($sitios), '?')) . ')' : '';
 }
 
-/** Cuándo se leyó por última vez lo que trae GR Gestor Plus: los ingresos, los anuncios y Google Play van juntos. */
+/** El último día del que Google Play ha dado datos: de unas apps o, si no se dicen, de alguna. */
+function ultimo_dia_play(array $sitios = []): ?string
+{
+    return valor("SELECT MAX(dia) FROM cifras WHERE sitio LIKE 'play:%' AND clave = 'activas'" . en_sitios($sitios), $sitios);
+}
+
+/** Cuándo leyó GR Gestor Plus cada fuente: [admob => cuándo…]. */
+function lecturas(): array
+{
+    return array_map('intval', (array)json_decode(ajuste('leidas', '{}'), true));
+}
+
+/** Cuándo se leyeron por última vez los ingresos: van con lo demás. */
 function leido(): int
 {
-    return max([0, ...array_map('intval', array_values((array)json_decode(ajuste('leidas', '{}'), true)))]);
+    return max([0, ...array_values(lecturas())]);
+}
+
+/** Cuándo se leyeron los anuncios. Si una fuente deja de leerse, lo que falta no es un cero: vale la más atrasada. */
+function anuncios_leidos(array $sitios = []): int
+{
+    $l = array_filter(array_intersect_key(lecturas(), ['admob' => 1, 'adsense' => 1]), fn($k) => !$sitios || preg_grep("/^$k:/", $sitios), ARRAY_FILTER_USE_KEY);
+    return $l ? min($l) : 0;
 }
 
 /** Entre qué días hay datos de una medida: fuera de ellos no es un cero, es que no se sabe. */
-function se_sabe(string $medida): array
+function se_sabe(string $medida, array $sitios = []): array
 {
     if (in_array($medida, DE_VISITAS, true)) {
-        return [valor('SELECT MIN(dia) FROM personas') ?? '9999', hoy()];
+        return [valor('SELECT MIN(dia) FROM personas WHERE 1' . en_sitios($sitios), $sitios) ?? '9999', hoy()];
     }
     if (in_array($medida, DE_PLAY, true)) {
-        return [valor("SELECT MIN(dia) FROM cifras WHERE sitio LIKE 'play:%'") ?? '9999', ultimo_dia_play() ?? ''];
+        return [valor("SELECT MIN(dia) FROM cifras WHERE sitio LIKE 'play:%'" . en_sitios($sitios), $sitios) ?? '9999', ultimo_dia_play($sitios) ?? ''];
     }
     if (in_array($medida, ['publicidad', 'impresiones', 'clics'], true)) {
         // sus días son los de Los Ángeles
-        return [valor('SELECT MIN(dia) FROM cifras WHERE ' . SON_ANUNCIOS) ?? '9999', (new DateTimeImmutable('@' . leido()))->setTimezone(new DateTimeZone('America/Los_Angeles'))->format('Y-m-d')];
+        return [valor('SELECT MIN(dia) FROM cifras WHERE ' . SON_ANUNCIOS . en_sitios($sitios), $sitios) ?? '9999', (new DateTimeImmutable('@' . anuncios_leidos($sitios)))->setTimezone(new DateTimeZone('America/Los_Angeles'))->format('Y-m-d')];
     }
     return ['', $medida === 'ingresos' ? date('Y-m-d', leido()) : hoy()];
 }
@@ -123,18 +142,18 @@ function sumar(string $medida, array $tramos, string $grupo = "''", array $sitio
     }
     array_push($p, min(array_column($tramos, 0)), max(array_column($tramos, 1)), ...$sitios);
     $r = [];
-    foreach (q("SELECT $grupo, " . implode(', ', $columnas) . " FROM $tabla WHERE $si AND dia BETWEEN ? AND ?" . ($sitios ? ' AND sitio IN (' . implode(', ', array_fill(0, count($sitios), '?')) . ')' : '') . ' GROUP BY 1', $p)->fetchAll(PDO::FETCH_NUM) as $f) {
+    foreach (q("SELECT $grupo, " . implode(', ', $columnas) . " FROM $tabla WHERE $si AND dia BETWEEN ? AND ?" . en_sitios($sitios) . ' GROUP BY 1', $p)->fetchAll(PDO::FETCH_NUM) as $f) {
         $r[(string)$f[0]] = array_combine(array_keys($tramos), array_map('intval', array_slice($f, 1)));
     }
     return $r;
 }
 
-/** Quita (null) las sumas de los tramos de los que no se sabe nada de esa medida. */
-function solo_sabido(string $medida, array $tramos, array $n): array
+/** Quita (null) los ceros de los tramos de los que no se sabe nada de esa medida. */
+function solo_sabido(string $medida, array $tramos, array $n, array $sitios = []): array
 {
-    [$de, $a] = se_sabe($medida);
+    [$de, $a] = se_sabe($medida, $sitios);
     foreach ($tramos as $k => [$x, $y]) {
-        $n[$k] = $y < $de || $x > $a ? null : $n[$k] ?? 0;
+        $n[$k] = empty($n[$k]) && ($y < $de || $x > $a) ? null : $n[$k] ?? 0;
     }
     return $n;
 }
@@ -142,15 +161,18 @@ function solo_sabido(string $medida, array $tramos, array $n): array
 /** La suma de una medida en cada tramo, o null donde no se sabe. */
 function contar(string $medida, array $tramos, array $sitios = []): array
 {
-    return solo_sabido($medida, $tramos, sumar($medida, $tramos, "''", $sitios)[''] ?? []);
+    return solo_sabido($medida, $tramos, sumar($medida, $tramos, "''", $sitios)[''] ?? [], $sitios);
 }
 
-/** El progreso de varias medidas, tramo a tramo: [tramo => [medida => [suma, acumulado]]]. $llevaban: lo que ya llevaba cada una. */
+/**
+ * El progreso de varias medidas, tramo a tramo: [tramo => [medida => [suma, acumulado]]]. $llevaban: lo que ya llevaba cada
+ * una. Si no se dice, las instalaciones llevan las de siempre y lo demás empieza de cero.
+ */
 function progreso(array $medidas, array $tramos, array $sitios = [], array $llevaban = []): array
 {
     $r = [];
     foreach ($medidas as $m) {
-        $van = $llevaban[$m] ?? 0;
+        $van = $llevaban[$m] ?? ($m === 'instalaciones' ? instaladas($sitios, dia_mas(reset($tramos)[0], '-1 day')) : 0);
         foreach (contar($m, $tramos, $sitios) as $k => $n) {
             $van += $n ?? 0;
             $r[$k][$m] = [$n, $n === null ? null : $van];
@@ -167,14 +189,15 @@ function escrita(string $medida, ?int $n): string
 
 /**
  * Las filas de una medida repartida, [nombre, [tramo => suma]], de más a menos. $nombres: [grupo => nombre], que salen
- * todos aunque no tengan nada; sin él, el nombre es el del grupo. Las ordena el tramo $orden: si no se dice, el último.
+ * todos aunque no tengan nada; los demás, con el nombre del grupo y solo si suman algo. Las ordena el tramo $orden: si no se dice, el último.
  */
 function repartida(string $medida, array $tramos, string $grupo, ?array $nombres = null, array $sitios = [], ?string $orden = null): array
 {
     $sumas = sumar($medida, $tramos, $grupo, $sitios);
     $r = [];
-    foreach ($nombres ?? array_combine(array_keys($sumas), array_keys($sumas)) as $k => $nombre) {
-        $r[$k] = [(string)$nombre, solo_sabido($medida, $tramos, $sumas[$k] ?? [])];
+    $sin_nombre = array_keys(array_filter($nombres === null ? $sumas : array_diff_key($sumas, $nombres), 'array_filter'));
+    foreach (($nombres ?? []) + array_combine($sin_nombre, $sin_nombre) as $k => $nombre) {
+        $r[$k] = [(string)$nombre, solo_sabido($medida, $tramos, $sumas[$k] ?? [], $grupo === 'sitio' ? [(string)$k] : $sitios)];
     }
     $orden ??= (string)array_key_last($tramos);
     uasort($r, fn($x, $y) => [$y[1][$orden], array_sum($y[1])] <=> [$x[1][$orden], array_sum($x[1])]);
@@ -184,7 +207,7 @@ function repartida(string $medida, array $tramos, string $grupo, ?array $nombres
 /** Los ingresos por producto, con los anuncios en su fila. */
 function por_producto(array $tramos, ?string $orden = null): array
 {
-    return array_filter(repartida('ingresos', $tramos, "CASE WHEN clave = 'micros' THEN 'Publicidad' ELSE nombre END", null, [], $orden), fn($x) => array_filter($x[1]));
+    return repartida('ingresos', $tramos, "CASE WHEN clave = 'micros' THEN 'Publicidad' ELSE nombre END", null, [], $orden);
 }
 
 /** Las webs que cuentan visitas (o las que no). */
@@ -193,8 +216,8 @@ function webs_con_visitas(bool $si = true): array
     return array_filter(webs(), fn($w) => (($w['visitas'] ?? true) !== false) === $si);
 }
 
-/** Cuántas instalaciones se han hecho desde el principio, de unas apps o de todas. */
-function instaladas(array $sitios = []): int
+/** Cuántas instalaciones se han hecho desde el principio hasta un día (si no se dice, hoy), de unas apps o de todas. */
+function instaladas(array $sitios = [], ?string $hasta = null): int
 {
-    return sumar('instalaciones', ['total' => ['', hoy()]], "''", $sitios)['']['total'] ?? 0;
+    return sumar('instalaciones', ['total' => ['', $hasta ?? hoy()]], "''", $sitios)['']['total'] ?? 0;
 }

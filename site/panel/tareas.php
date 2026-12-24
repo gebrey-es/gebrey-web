@@ -14,7 +14,8 @@ if (!es_post()) {
 }
 set_time_limit(120);
 ignore_user_abort(true);
-if (!toca('tareas', 3 * 3600)) {
+const CADA = 3 * 3600;
+if (!toca('tareas', CADA)) {
     exit('ya');
 }
 try {
@@ -24,5 +25,6 @@ try {
 } catch (Throwable $x) {
     error_log('Panel, tareas: ' . $x->getMessage());
     http_response_code(500);
+    poner_ajuste('tareas', (string)(time() - CADA + 15)); // se puede volver a intentar en quince segundos
     echo 'mal';
 }

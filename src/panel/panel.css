@@ -142,12 +142,17 @@ input { font: inherit; font-size: 1.0625rem; width: 100%; min-height: 48px; padd
   .conta tr > :nth-child(2) { padding-left: 0; }
   .conta thead tr { padding-top: 0; }
   .conta thead th:first-child { display: none; }
-  .conta thead th { font-size: .75rem; }
+  .conta thead th { font-size: .75rem; overflow-wrap: normal; }
   .conta thead small { font-size: .6875rem; }
   .conta tbody th, .conta .total > th { grid-column: 1 / -1; padding: 0 0 2px; }
   .conta td, .conta .grande td { font-size: .875rem; }
 }
-@media (max-width: 480px) { .periodos a { flex: 1 0 auto; text-align: center; padding: 9px 8px; font-size: .875rem; } }
+@media (max-width: 480px) { .periodos a { flex: 1 0 auto; text-align: center; padding: 9px 8px; font-size: .875rem; } .cifra dd { font-size: 1.5rem; } }
+@media (max-width: 389px) {
+  .conta thead th { font-size: .6875rem; padding-left: 2px; }
+  .conta thead small { font-size: .625rem; }
+  .conta td, .conta .grande td { font-size: .8125rem; }
+}
 @media (min-width: 720px) {
   .cifras { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .cifra:last-child:nth-child(odd) { grid-column: auto; }

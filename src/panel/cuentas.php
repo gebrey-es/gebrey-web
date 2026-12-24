@@ -8,11 +8,11 @@ function de_sitio(?string $sitio): array
     return $sitio === null ? ['', []] : [' AND sitio = ?', [$sitio]];
 }
 
-/** [nombre => cuántas personas], de más a menos: cada una, una vez, en su primer día del periodo. $col: origen, entrada o movil. */
+/** Las visitas repartidas, de más a menos. $col: origen, entrada o movil. */
 function repartir(string $col, ?string $sitio, string $a, string $b): array
 {
     [$y, $p] = de_sitio($sitio);
-    return filas("SELECT $col nombre, SUM(n) n FROM personas WHERE dia BETWEEN ? AND ? AND (anterior IS NULL OR anterior < ?)$y GROUP BY $col ORDER BY 2 DESC, 1 LIMIT 60", [$a, $b, $a, ...$p]);
+    return filas("SELECT $col nombre, SUM(n) n FROM personas WHERE dia BETWEEN ? AND ?$y GROUP BY $col ORDER BY 2 DESC, 1 LIMIT 60", [$a, $b, ...$p]);
 }
 
 function paginas_vistas(string $sitio, string $a, string $b): array
@@ -68,13 +68,13 @@ function num(int|float $n, int $dec = 0): string
 
 function euros(int $cts): string
 {
-    return num($cts / 100, 2) . ' €';
+    return num($cts / 100, 2) . "\u{A0}€";
 }
 
 /** De millonésimas de euro, que es como dan los anuncios lo ganado: un día suelto se puede quedar en menos de un céntimo. Desde 10.000 €, sin céntimos. */
 function dinero(int $micros): string
 {
-    return $micros > 0 && $micros < 5000 ? '< 0,01 €' : num($micros / 1_000_000, abs($micros) < 10_000_000_000 ? 2 : 0) . ' €';
+    return ($micros > 0 && $micros < 5000 ? '< 0,01' : num($micros / 1_000_000, abs($micros) < 10_000_000_000 ? 2 : 0)) . "\u{A0}€";
 }
 
 function parte(int $x, int $de): string

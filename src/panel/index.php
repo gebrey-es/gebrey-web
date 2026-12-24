@@ -13,7 +13,7 @@ $ano = min($este, max($primero, (int)($_GET['ano'] ?? $este)));
 $estados = array_column(filas('SELECT * FROM estado'), null, 'sitio');
 $al_dia = (int)ajuste('al_dia', '0');
 $cols = columnas($t);
-$a_web = fn(string $k, string $n) => '<a href="' . e(direccion('web.php', ['web' => $k])) . '">' . e($n) . '</a> ' . chapa($estados[$k] ?? null);
+$a_web = fn(string $k, string $n) => !isset(webs()[$k]) ? e($n) : '<a href="' . e(direccion('web.php', ['web' => $k])) . '">' . e($n) . '</a> ' . chapa($estados[$k] ?? null);
 $nombres = fn(array $webs) => array_map(fn($w) => $w['nombre'], $webs);
 
 cabecera('Panel');
@@ -32,7 +32,8 @@ foreach (['ingresos', 'publicidad', 'visitas', 'nuevas', 'vistas', 'cuentas', 'i
 tabla('Resumen', $cols, $filas);
 $play = ultimo_dia_play();
 echo '<p class="gris fuentes">' . implode('<br>', array_filter([
-    leido() ? 'Ingresos y publicidad, leídos ' . e(cuando(leido())) : 'Ingresos y publicidad, sin leer',
+    leido() ? 'Ingresos, leídos ' . e(cuando(leido())) : 'Ingresos, sin leer',
+    anuncios_leidos() ? 'Publicidad, leída ' . e(cuando(anuncios_leidos())) : 'Publicidad, sin leer',
     $play ? 'Google Play, hasta el ' . e(dia_corto($play)) : 'Google Play, sin leer',
 ])) . '</p>';
 

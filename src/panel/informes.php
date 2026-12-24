@@ -19,7 +19,7 @@ function informe(string $id): ?array
     $desde = $n ? sprintf('%d-%02d-01', $ano, 3 * $n - 2) : "$ano-01-01";
     $hasta = $n ? date('Y-m-t', strtotime(dia_mas($desde, '+2 months'))) : "$ano-12-31";
     $antes = $n ? ($n > 1 ? $ano . '-T' . ($n - 1) : ($ano - 1) . '-T4') : (string)($ano - 1);
-    return ['id' => $id, 'nombre' => $n ? TRIMESTRES[$n - 1] . " trimestre de $ano" : "Año $ano", 'corto' => $n ? "{$n}T $ano" : (string)$ano, 'desde' => max($desde, inicio($ano)), 'hasta' => $hasta, 'antes' => $antes, 'sale' => dia_mas($hasta, '+' . DIAS_INFORME . ' days')];
+    return ['id' => $id, 'nombre' => $n ? TRIMESTRES[$n - 1] . " trimestre de $ano" : "Año $ano", 'corto' => $n ? "{$n}T $ano" : (string)$ano, 'empieza' => $desde, 'desde' => max($desde, inicio($ano)), 'hasta' => $hasta, 'antes' => $antes, 'sale' => dia_mas($hasta, '+' . DIAS_INFORME . ' days')];
 }
 
 /** Todos los que hay hasta hoy, del último al primero, y qué ha sido de cada uno. */
@@ -34,7 +34,7 @@ function informes(): array
                 continue;
             }
             $enviado = (int)ajuste('informe:' . $id, '0');
-            $x['estado'] = $enviado ? 'Enviado ' . cuando($enviado) : ($x['hasta'] >= PRIMER_INFORME ? 'Llega el ' . dia_corto($x['sale']) : '');
+            $x['estado'] = $enviado ? 'Enviado ' . cuando($enviado) : ($x['hasta'] >= PRIMER_INFORME ? 'Llega el ' . dia_corto($x['sale']) . (substr($x['sale'], 0, 4) === substr($hoy, 0, 4) ? '' : ' de ' . substr($x['sale'], 0, 4)) : '');
             $r[] = $x;
         }
     }
@@ -51,16 +51,21 @@ function mandar_informes(): void
     $ano = (int)substr($hoy, 0, 4);
     $n = intdiv((int)substr($hoy, 5, 2) - 1, 3);
     $leido = !array_filter(webs(), fn($w, $k) => isset($w['totales']) && (ajuste('totales:' . $k) !== $hoy || ajuste('totales_error:' . $k) !== ''), ARRAY_FILTER_USE_BOTH);
+    $fallos = [];
     foreach ([(string)($ano - 1), $n ? "$ano-T$n" : ($ano - 1) . '-T4'] as $id) {
         $x = informe($id);
-        if ($x['hasta'] < PRIMER_INFORME || $hoy < $x['sale'] || (!$leido && $hoy < dia_mas($x['sale'], '+7 days'))
-            || q('INSERT OR IGNORE INTO ajustes (clave, valor) VALUES (?, ?)', ['informe:' . $id, (string)time()])->rowCount() !== 1) {
+        if ($x['hasta'] < PRIMER_INFORME || $hoy < $x['sale'] || (!$leido && $hoy < dia_mas($x['sale'], '+7 days')) || ajuste('informe:' . $id) !== '') {
             continue;
         }
-        if (!escribir('Informe de GEBREY: ' . mb_strtolower($x['nombre']), informe_html($x), true)) {
+        $html = informe_html($x);
+        // se apunta justo antes de mandarlo, para que dos peticiones a la vez no lo manden dos veces
+        if (q('INSERT OR IGNORE INTO ajustes (clave, valor) VALUES (?, ?)', ['informe:' . $id, (string)time()])->rowCount() === 1 && !escribir('Informe de GEBREY: ' . mb_strtolower($x['nombre']), $html, true)) {
             q('DELETE FROM ajustes WHERE clave = ?', ['informe:' . $id]);
-            throw new RuntimeException('No se ha podido mandar el informe ' . $id);
+            $fallos[] = $id;
         }
+    }
+    if ($fallos) {
+        throw new RuntimeException('No se ha podido mandar el informe ' . implode(' ni el ', $fallos));
     }
 }
 
@@ -70,11 +75,11 @@ function informe_html(array $x): string
     $hasta = min($x['hasta'], hoy());
     $t = ['n' => [$x['desde'], $hasta]];
     $y = informe($x['antes']);
-    $primero = primer_ingreso() ?? '9999';
-    if ($y['hasta'] >= $primero) {
-        $t['antes'] = [max($y['desde'], $primero), $y['hasta']];
+    $cab = ['n' => $x['corto']];
+    if ($y['hasta'] >= (primer_ingreso() ?? '9999')) {
+        $t['antes'] = [$y['desde'], $y['hasta']];
+        $cab['antes'] = $y['corto'] . ($y['desde'] > $y['empieza'] ? ' desde ' . dia_corto($y['desde']) : '');
     }
-    $cab = array_filter(['n' => $x['corto'], 'antes' => isset($t['antes']) ? $y['corto'] : '']);
     $filas = [];
     foreach (['ingresos', 'publicidad', 'visitas', 'nuevas', 'vistas', 'cuentas', 'instalaciones'] as $m) {
         $filas[] = [$m === 'publicidad' ? 'De publicidad' : MEDIDAS[$m][0], ...array_values(array_map(fn($n) => escrita($m, $n), contar($m, $t)))];
@@ -86,7 +91,7 @@ function informe_html(array $x): string
     $por_semanas = strlen($x['id']) > 4; // en el del año solo van los meses
     $filas = [];
     foreach (progreso($medidas, $meses) as $i => $p) {
-        $filas[] = [MESES_LARGOS[(int)substr($meses[$i][0], 5, 2) - 1], ...array_map(fn($m, $c) => escrita($m, $c[0]) . ($i ? "\n" . escrita($m, $c[1]) : ''), array_keys($p), $p)];
+        $filas[] = [MESES_LARGOS[(int)substr($meses[$i][0], 5, 2) - 1], ...array_map(fn($m, $c) => escrita($m, $c[0]) . ($c[1] !== $c[0] ? "\n" . escrita($m, $c[1]) : ''), array_keys($p), $p)];
         foreach ($por_semanas ? progreso($medidas, $semanas = semanas(...$meses[$i])) : [] as $j => $s) {
             $filas[] = ['· ' . dias_de(...$semanas[$j]), ...array_map(fn($m, $c) => escrita($m, $c[0]), array_keys($s), $s)];
         }
@@ -112,17 +117,18 @@ function informe_tabla(string $titulo, array $columnas, array $filas): string
     if (!$filas) {
         return '';
     }
-    $c = 'padding:7px 0 7px 6px;border-bottom:1px solid #e0d2bb;vertical-align:top;';
-    $r = '<h2 style="margin:28px 0 6px;font-size:16px">' . e($titulo) . '</h2><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;background:#f7eedf"><tr><td style="' . $c . '"></td>';
+    [$letra, $lado] = count($columnas) > 3 ? [12, 3] : [13, 6]; // para que quepa en un móvil estrecho
+    $c = 'padding:7px 0 7px ' . $lado . 'px;border-bottom:1px solid #e0d2bb;vertical-align:top;';
+    $r = '<h2 style="margin:28px 0 6px;font-size:16px">' . e($titulo) . '</h2><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:' . $letra . 'px;background:#f7eedf"><tr><td style="' . $c . '"></td>';
     foreach ($columnas as $n) {
-        $r .= '<td align="right" style="' . $c . 'color:#5e5146;padding-right:6px">' . e($n) . '</td>';
+        $r .= '<td align="right" style="' . $c . 'color:#5e5146;padding-right:' . $lado . 'px">' . e($n) . '</td>';
     }
     foreach ($filas as $f) {
         $menor = str_starts_with($f[0], '· ');
         $r .= '</tr><tr><td style="' . $c . ($menor ? 'color:#5e5146' : 'font-weight:600') . '">' . e($f[0]) . '</td>';
         foreach (array_slice($f, 1) as $n) {
             [$suma, $van] = explode("\n", $n) + [1 => ''];
-            $r .= '<td align="right" style="' . $c . 'padding-right:6px;white-space:nowrap' . ($menor ? ';color:#5e5146' : '') . '">' . e($suma) . ($van !== '' ? '<br><span style="color:#5e5146;font-size:11px">' . e($van) . '</span>' : '') . '</td>';
+            $r .= '<td align="right" style="' . $c . 'padding-right:' . $lado . 'px;white-space:nowrap' . ($menor ? ';color:#5e5146' : '') . '">' . e($suma) . ($van !== '' ? '<br><span style="color:#5e5146;font-size:11px">' . e($van) . '</span>' : '') . '</td>';
         }
     }
     return $r . '</tr></table>';

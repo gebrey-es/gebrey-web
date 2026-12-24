@@ -214,7 +214,8 @@ function desglose(string $titulo, array $medidas, array $tramo, bool $por_meses,
             $filas[] = [e(dias_de(...$semanas[$j])), con_acumulado($y), 'semana', $mes];
         }
     }
-    $filas[] = ['Total', array_map(fn($m) => escrita($m, contar($m, [$tramo], $sitios)[0]), $medidas), 'total'];
+    // el total es lo último acumulado, menos en las instalaciones, que traen las de otros años
+    $filas[] = ['Total', array_map(fn($m) => escrita($m, contar($m, [$tramo], $sitios)[0]) . ($m === 'instalaciones' ? '<small>' . num(instaladas($sitios, $tramo[1])) . '</small>' : ''), $medidas), 'total'];
     tabla($titulo, array_map(fn($m) => [MEDIDAS[$m][0], ''], $medidas), $filas, '<span class="gris clave"><b>' . ($por_meses ? 'Mes' : 'Semana') . '</b> · acumulado</span>');
 }
 
