@@ -44,6 +44,11 @@ h1 .redondo { margin-left: -12px; }
 .boton:hover { filter: brightness(1.08); }
 .boton.suave:hover { background: var(--ficha); }
 
+.pestanas { display: flex; gap: 22px; border-bottom: 1px solid var(--linea); margin-top: -12px; }
+.pestanas a { min-height: 44px; line-height: 44px; text-decoration: none; color: var(--tinta-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pestanas a:hover { color: var(--tinta); }
+.pestanas a[aria-current] { color: var(--tinta); font-weight: 650; border-bottom-color: var(--r); }
+
 .periodos { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .periodos a { flex: none; min-height: 40px; padding: 9px 14px; border-radius: 999px; text-decoration: none; font-size: .9375rem; line-height: 22px; color: var(--tinta-2); }
 .periodos a:hover { background: var(--ficha); }

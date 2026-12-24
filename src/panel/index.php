@@ -8,7 +8,6 @@ $p = isset(PERIODOS[$_GET['p'] ?? '']) ? (string)$_GET['p'] : '7';
 $web = is_string($_GET['web'] ?? null) && isset(webs()[$_GET['web']]) ? $_GET['web'] : null;
 [$a, $b] = tramo($p);
 [$aa, $ab] = tramo($p, true);
-$enlace = fn(array $x) => './?' . http_build_query(array_filter([...['web' => $web, 'p' => $p], ...$x]));
 $estados = array_column(filas('SELECT * FROM estado'), null, 'sitio');
 $mide = fn(string $k) => (webs()[$k]['visitas'] ?? true) !== false;
 
@@ -23,15 +22,8 @@ function con_antes(?string $sitio, string $a, string $b, string $aa, string $ab)
 
 $al_dia = (int)ajuste('al_dia', '0');
 cabecera($web ? webs()[$web]['nombre'] : 'Webs');
-?>
-<div id="panel" data-viejo="<?= time() - $al_dia > 300 ? '1' : '0' ?>" data-csrf="<?= e(csrf()) ?>">
-<?php if ($web): $w = webs()[$web]; ?>
-<div class="fila"><h1><a class="redondo" href="<?= e($enlace(['web' => null])) ?>" aria-label="Volver"><?= icono('atras') ?></a> <?= e($w['nombre']) ?></h1><?= chapa($estados[$web] ?? null) ?></div>
-<?php else: ?>
-<div class="fila"><h1>Todas las webs</h1><span class="gris" data-al-dia><?= $al_dia ? 'Al día ' . e(cuando($al_dia)) : 'Leyendo…' ?></span></div>
-<?php endif; ?>
-<nav class="periodos" aria-label="Periodo"><?php foreach (PERIODOS as $k => [$n]): ?><a href="<?= e($enlace(['p' => (string)$k])) ?>"<?= (string)$k === $p ? ' aria-current="true"' : '' ?>><?= e($n) ?></a><?php endforeach; ?></nav>
-<?php
+abrir_panel();
+arriba('./', $web ? webs()[$web]['nombre'] : 'Todas las webs', $web ? chapa($estados[$web] ?? null) : '<span class="gris" data-al-dia>' . ($al_dia ? 'Al día ' . e(cuando($al_dia)) : 'Leyendo…') . '</span>', $p, ['web' => $web]);
 $malas = array_filter($estados, fn($x) => $x['estado'] === 'mal' && isset(webs()[$x['sitio']]) && ($web === null || $web === $x['sitio']));
 foreach ($malas as $k => $x):
     $desde = (int)valor('SELECT desde FROM caidas WHERE sitio = ? AND hasta IS NULL', [$k]);
@@ -47,7 +39,8 @@ if ($web === null || $mide($web)):
     <?= cifra('Páginas vistas', num($x['vistas']), $dif('vistas'), $x['personas'] ? num($x['vistas'] / $x['personas'], 1) . ' por persona' : '') ?>
     </dl><?php
     if ($p !== 'hoy') {
-        grafico(serie($web, $p), $p === '365' ? 'Personas por mes' : ($p === '90' ? 'Personas por semana' : 'Personas por día'));
+        grafico(serie($p, fn($a, $b) => personas_entre($web, $a, $b)), por('Personas', $p), ['vuelven' => ['v', 'Vuelven'], 'primera' => ['p', 'Primera vez']],
+            ['Personas' => 'personas', 'Vuelven' => 'vuelven', 'Por primera vez' => 'primera', 'Páginas' => 'vistas']);
     }
     if (!$x['personas']) {
         echo '<p class="vacio">Sin visitas en este periodo.</p>';
@@ -58,7 +51,7 @@ if ($web === null): ?>
 <section class="webs" aria-label="Cada web">
 <?php foreach (webs() as $k => $w):
     $mia = $mide($k) ? personas_entre($k, $a, $b) : null; ?>
-  <a class="web" href="<?= e($enlace(['web' => $k])) ?>">
+  <a class="web" href="<?= e(direccion('./', ['web' => $k, 'p' => $p])) ?>">
     <span class="fila"><b><?= e($w['nombre']) ?></b><?= chapa($estados[$k] ?? null) ?></span>
     <span class="datos"><?php
     $datos = $mia ? [de($mia['personas'], 'personas'), de($mia['vuelven'], 'vuelven'), de($mia['vistas'], 'páginas')] : [];

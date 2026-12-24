@@ -2,7 +2,7 @@
 Options -Indexes
 DirectoryIndex index.php
 AddType application/manifest+json .webmanifest
-<FilesMatch "^(nucleo|cuentas|conexion|llaves|vista)\.php$">
+<FilesMatch "^(nucleo|cuentas|estadisticas|conexion|llaves|vista)\.php$">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

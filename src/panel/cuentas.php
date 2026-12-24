@@ -5,11 +5,11 @@ require_once __DIR__ . '/nucleo.php';
 
 const PERIODOS = ['hoy' => ['Hoy', 1], '7' => ['7 días', 7], '30' => ['30 días', 30], '90' => ['90 días', 90], '365' => ['12 meses', 365]];
 
-/** [desde, hasta] del periodo y del anterior, del mismo largo. */
-function tramo(string $p, bool $anterior = false): array
+/** [desde, hasta] del periodo o del anterior, del mismo largo. $fin: su último día, si no es hoy. */
+function tramo(string $p, bool $anterior = false, ?string $fin = null): array
 {
     $n = PERIODOS[$p][1];
-    $hasta = $anterior ? dia_mas(hoy(), "-$n days") : hoy();
+    $hasta = $anterior ? dia_mas($fin ?? hoy(), "-$n days") : $fin ?? hoy();
     return [dia_mas($hasta, '-' . ($n - 1) . ' days'), $hasta];
 }
 
@@ -49,10 +49,10 @@ function primer_dia(?string $sitio): ?string
     return valor("SELECT MAX(d) FROM (SELECT MIN(dia) d FROM personas WHERE 1$y GROUP BY sitio)", $p);
 }
 
-/** La serie del gráfico: por días; en 90 días, por semanas; en 12 meses, por meses. */
-function serie(?string $sitio, string $p): array
+/** El periodo en trozos para el gráfico: [desde, hasta, nombre corto, nombre largo]. En 90 días, por semanas; en 12 meses, por meses. */
+function trozos(string $p, ?string $fin = null): array
 {
-    [$a, $b] = tramo($p);
+    [$a, $b] = tramo($p, false, $fin);
     $trozos = [];
     if ($p === '365') {
         for ($m = date('Y-m-01', strtotime($b)), $i = 0; $i < 12; $i++, $m = dia_mas($m, '-1 month')) {
@@ -68,10 +68,19 @@ function serie(?string $sitio, string $p): array
             $trozos[] = [$d, $d, $p === '7' ? DIAS_CORTOS[(int)date('w', strtotime($d))] : dia_corto($d), DIAS_LARGOS[(int)date('w', strtotime($d))] . ' ' . dia_corto($d)];
         }
     }
-    return array_map(function ($t) use ($sitio) {
-        $x = personas_entre($sitio, $t[0], $t[1]);
-        return ['corto' => $t[2], 'largo' => $t[3], 'vuelven' => $x['vuelven'], 'primera' => $x['primera'], 'vistas' => $x['vistas']];
-    }, $trozos);
+    return $trozos;
+}
+
+/** La serie de un gráfico: lo que dé $cuentas($desde, $hasta) en cada trozo. */
+function serie(string $p, callable $cuentas, ?string $fin = null): array
+{
+    return array_map(fn($t) => ['corto' => $t[2], 'largo' => $t[3]] + $cuentas($t[0], $t[1]), trozos($p, $fin));
+}
+
+/** «Personas por día», «por semana» o «por mes». */
+function por(string $que, string $p): string
+{
+    return $que . ' por ' . (['90' => 'semana', '365' => 'mes'][$p] ?? 'día');
 }
 
 /** [nombre => cuántas personas], de más a menos. $col: origen o entrada. */
@@ -115,14 +124,20 @@ function en_su_unidad(array $c): string
     return $c['unidad'] === 'cts' ? euros((int)$c['n']) : num((int)$c['n']);
 }
 
+/** «Cuentas nuevas» como va detrás de su número: «cuentas nuevas» o, si es una, «cuenta nueva». */
+function detras(int $n, string $que): string
+{
+    $que = mb_strtolower(mb_substr($que, 0, 1)) . mb_substr($que, 1);
+    if ($n !== 1) {
+        return $que;
+    }
+    return $que === 'vuelven' ? 'vuelve' : (string)preg_replace(['/(?<=[cs])iones\b/u', '/(?<=\p{L}{3})s\b/u'], ['ión', ''], $que);
+}
+
 /** «51 cuentas nuevas», «1 cuenta nueva». */
 function de(int $n, string $que): string
 {
-    $que = mb_strtolower(mb_substr($que, 0, 1)) . mb_substr($que, 1);
-    if ($n === 1) {
-        $que = $que === 'vuelven' ? 'vuelve' : (string)preg_replace('/(?<=\p{L}{3})s\b/u', '', $que);
-    }
-    return '<b>' . num($n) . '</b> ' . e($que);
+    return '<b>' . num($n) . '</b> ' . e(detras($n, $que));
 }
 
 const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -149,6 +164,12 @@ function num(int|float $n, int $dec = 0): string
 function euros(int $cts): string
 {
     return num($cts / 100, 2) . ' €';
+}
+
+/** De millonésimas de euro, que es como dan los anuncios lo ganado: un día suelto se puede quedar en menos de un céntimo. */
+function dinero(int $micros): string
+{
+    return $micros > 0 && $micros < 5000 ? '< 0,01 €' : num($micros / 1_000_000, 2) . ' €';
 }
 
 function parte(int $x, int $de): string

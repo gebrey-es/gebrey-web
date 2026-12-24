@@ -78,43 +78,90 @@ function lista(string $titulo, array $filas, int $de = 0, ?callable $nombre = nu
     echo '</ol>' . (count($filas) > 10 ? '<button type="button" class="boton suave" data-mas="10">Ver más</button>' : '') . '</section>';
 }
 
-/** Personas por día (o semana, o mes): las que vuelven abajo y las de primera vez encima. */
-function grafico(array $serie, string $titulo): void
+/**
+ * Un gráfico de columnas. $partes: [clave => [clase, nombre]], de abajo arriba. $columnas: lo que dicen la etiqueta y la
+ * tabla de cada columna, [nombre => clave o función]. $dinero: van en millonésimas de euro.
+ */
+function grafico(array $serie, string $titulo, array $partes, array $columnas, bool $dinero = false): void
 {
-    $max = max(array_map(fn($x) => $x['vuelven'] + $x['primera'], $serie) ?: [0]);
+    $suma = fn($x) => array_sum(array_map(fn($k) => max(0, $x[$k]), array_keys($partes)));
+    $max = max(array_map($suma, $serie) ?: [0]);
     if ($max === 0) {
         return;
     }
     $paso = 10 ** floor(log10($max));
     $paso = $max / $paso > 5 ? $paso * 2 : ($max / $paso > 2 ? $paso : $paso / 2);
-    $paso = max(1, $paso);
+    $paso = max($dinero ? 10_000 : 1, $paso);
     $techo = (int)(ceil($max / $paso) * $paso);
     $cada = (int)ceil(count($serie) / 7);
     $ultimo = count($serie) - 1;
-    echo '<section class="ficha"><div class="fila"><h2>' . e($titulo) . '</h2><ul class="leyenda"><li class="v">Vuelven</li><li class="p">Primera vez</li></ul></div><div class="grafico"><div class="rejilla" aria-hidden="true">';
+    $de = fn($x, $c) => (int)(is_string($c) ? $x[$c] : $c($x));
+    echo '<section class="ficha"><div class="fila"><h2>' . e($titulo) . '</h2>';
+    if (count($partes) > 1) {
+        echo '<ul class="leyenda">' . implode('', array_map(fn($q) => '<li class="' . $q[0] . '">' . e($q[1]) . '</li>', $partes)) . '</ul>';
+    }
+    echo '</div><div class="grafico"><div class="rejilla" aria-hidden="true">';
     for ($y = 0; $y <= $techo; $y += $paso) {
-        echo '<span style="bottom:' . round(100 * $y / $techo, 2) . '%"><i>' . num($y) . '</i></span>';
+        echo '<span style="bottom:' . round(100 * $y / $techo, 2) . '%"><i>' . ($dinero ? num($y / 1_000_000, $paso < 1_000_000 ? 2 : 0) : num($y)) . '</i></span>';
     }
     echo '</div><div class="columnas">';
     foreach ($serie as $i => $x) {
-        $n = $x['vuelven'] + $x['primera'];
-        $pista = json_encode([$x['largo'], num($n) . ($n === 1 ? ' persona' : ' personas'), num($x['vuelven']) . ' vuelven', num($x['primera']) . ' por primera vez', num($x['vistas']) . ' páginas'], JSON_UNESCAPED_UNICODE);
-        echo '<div class="columna" tabindex="0" data-pista="' . e($pista) . '" aria-label="' . e($x['largo'] . ': ' . num($n) . ' personas, ' . num($x['vuelven']) . ' vuelven') . '"><span class="pila">'
-            . ($x['primera'] ? '<i class="p" style="height:' . round(100 * $x['primera'] / $techo, 2) . '%"></i>' : '') . ($x['vuelven'] ? '<i class="v" style="height:' . round(100 * $x['vuelven'] / $techo, 2) . '%"></i>' : '')
-            . '</span><span class="eje">' . (($ultimo - $i) % $cada === 0 ? e($x['corto']) : '') . '</span></div>';
+        $dice = [$x['largo']];
+        foreach ($columnas as $nombre => $c) {
+            $n = $de($x, $c);
+            $dice[] = $dinero ? $nombre . ': ' . dinero($n) : num($n) . ' ' . detras($n, $nombre);
+        }
+        echo '<div class="columna" tabindex="0" data-pista="' . e(json_encode($dice, JSON_UNESCAPED_UNICODE)) . '" aria-label="' . e($dice[0] . ': ' . implode(', ', array_slice($dice, 1))) . '"><span class="pila">';
+        foreach (array_reverse($partes) as $k => [$clase]) {
+            echo $x[$k] > 0 ? '<i class="' . $clase . '" style="height:' . round(100 * $x[$k] / $techo, 2) . '%"></i>' : '';
+        }
+        echo '</span><span class="eje">' . (($ultimo - $i) % $cada === 0 ? e($x['corto']) : '') . '</span></div>';
     }
-    echo '</div></div><details><summary>Ver en tabla</summary><div class="tabla"><table><thead><tr><th></th><th>Personas</th><th>Vuelven</th><th>Primera vez</th><th>Páginas</th></tr></thead><tbody>';
+    echo '</div></div><details><summary>Ver en tabla</summary><div class="tabla"><table><thead><tr><th></th><th>' . implode('</th><th>', array_map('e', array_keys($columnas))) . '</th></tr></thead><tbody>';
     foreach (array_reverse($serie) as $i => $x) {
-        echo '<tr' . ($i >= 10 ? ' hidden' : '') . '><th scope="row">' . e($x['largo']) . '</th><td>' . num($x['vuelven'] + $x['primera']) . '</td><td>' . num($x['vuelven']) . '</td><td>' . num($x['primera']) . '</td><td>' . num($x['vistas']) . '</td></tr>';
+        echo '<tr' . ($i >= 10 ? ' hidden' : '') . '><th scope="row">' . e($x['largo']) . '</th>';
+        foreach ($columnas as $c) {
+            echo '<td>' . e($dinero ? dinero($de($x, $c)) : num($de($x, $c))) . '</td>';
+        }
+        echo '</tr>';
     }
     echo '</tbody></table></div>' . (count($serie) > 10 ? '<button type="button" class="boton suave" data-mas="10">Ver más</button>' : '') . '</details></section>';
 }
 
 /** Una cifra grande con lo que cambia frente al periodo anterior (si había datos). */
-function cifra(string $nombre, string $valor, ?int $dif = null, string $junto = ''): string
+function cifra(string $nombre, string $valor, ?int $dif = null, string $junto = '', string $como = 'num'): string
 {
-    $d = $dif === null ? '' : '<span class="dif ' . ($dif > 0 ? 'sube' : ($dif < 0 ? 'baja' : '')) . '">' . ($dif > 0 ? '▲ ' . num($dif) : ($dif < 0 ? '▼ ' . num(-$dif) : 'Igual')) . '</span>';
-    return '<div class="cifra"><dt>' . e($nombre) . '</dt><dd>' . $valor . ($junto !== '' ? ' <small>' . e($junto) . '</small>' : '') . '</dd>' . $d . '</div>';
+    $d = $dif === null ? '' : '<span class="dif ' . ($dif > 0 ? 'sube' : ($dif < 0 ? 'baja' : '')) . '">' . ($dif === 0 ? 'Igual' : ($dif > 0 ? '▲ ' : '▼ ') . e($como(abs($dif)))) . '</span>';
+    return '<div class="cifra"><dt>' . e($nombre) . '</dt><dd>' . e($valor) . ($junto !== '' ? ' <small>' . e($junto) . '</small>' : '') . '</dd>' . $d . '</div>';
+}
+
+const PESTANAS = ['./' => 'Webs', 'apps.php' => 'Apps', 'publicidad.php' => 'Publicidad'];
+
+/** Una dirección del panel, sin lo que va vacío. */
+function direccion(string $pagina, array $datos): string
+{
+    return $pagina . '?' . http_build_query(array_filter($datos, fn($x) => $x !== null && $x !== ''));
+}
+
+/** Lo de arriba de cada pantalla: las pestañas, el título y los periodos. $de: la app o la web que se ve, si es una. */
+function arriba(string $pestana, string $titulo, string $lado, string $p, array $de = [], array $periodos = PERIODOS): void
+{
+    echo '<nav class="pestanas" aria-label="Panel">';
+    foreach (PESTANAS as $pagina => $n) {
+        echo '<a href="' . e(direccion($pagina, ['p' => $p])) . '"' . ($pagina === $pestana ? ' aria-current="page"' : '') . '>' . e($n) . '</a>';
+    }
+    echo '</nav><div class="fila"><h1>' . (array_filter($de) ? '<a class="redondo" href="' . e(direccion($pestana, ['p' => $p])) . '" aria-label="Volver">' . icono('atras') . '</a> ' : '') . e($titulo) . '</h1>' . $lado . '</div>';
+    echo '<nav class="periodos" aria-label="Periodo">';
+    foreach ($periodos as $k => [$n]) {
+        echo '<a href="' . e(direccion($pestana, $de + ['p' => $k])) . '"' . ((string)$k === $p ? ' aria-current="true"' : '') . '>' . e($n) . '</a>';
+    }
+    echo '</nav>';
+}
+
+/** El principio de lo que cambia al ponerse al día (panel.js). */
+function abrir_panel(): void
+{
+    echo '<div id="panel" data-viejo="' . (time() - (int)ajuste('al_dia', '0') > 300 ? '1' : '0') . '" data-csrf="' . e(csrf()) . '">';
 }
 
 const ESTADOS = ['bien' => 'Funciona', 'mal' => 'No funciona', 'duda' => 'Sin comprobar'];
