@@ -11,16 +11,20 @@ const ESQUEMA = 1;
 
 /**
  * Las webs que sigue el panel. «casa»: desde dónde llega su visto.js. «totales»: la dirección que da sus cifras
- * (ver conexion.php). «visitas» => false: es una aplicación con cuentas, no se cuentan sus visitas.
+ * (ver conexion.php). «visitas» => false: es una aplicación con cuentas, no se cuentan sus visitas. «estadisticas»: da
+ * también las de Google Play, AdMob y AdSense de todas las apps y webs.
  */
 const WEBS = [
     'groposiciones' => ['nombre' => 'GR Oposiciones', 'url' => 'https://www.groposiciones.es/', 'totales' => 'https://www.groposiciones.es/totales.php', 'panel' => 'https://www.groposiciones.es/admin/'],
     'grgestor' => ['nombre' => 'GR Gestor', 'url' => 'https://grgestor.es/', 'casa' => 'https://grgestor.es'],
-    'plus' => ['nombre' => 'GR Gestor Plus', 'url' => 'https://plus.grgestor.es/app/', 'salud' => 'https://plus.grgestor.es/api/salud', 'totales' => 'https://plus.grgestor.es/api/totales', 'visitas' => false, 'panel' => 'https://plus.grgestor.es/app/'],
+    'plus' => ['nombre' => 'GR Gestor Plus', 'url' => 'https://plus.grgestor.es/app/', 'salud' => 'https://plus.grgestor.es/api/salud', 'totales' => 'https://plus.grgestor.es/api/totales', 'visitas' => false, 'estadisticas' => true, 'panel' => 'https://plus.grgestor.es/app/'],
     'forma' => ['nombre' => 'GR Forma', 'url' => 'https://forma.gebrey.es/', 'casa' => 'https://forma.gebrey.es', 'panel' => 'https://forma.gebrey.es/plataforma/'],
     'citras' => ['nombre' => 'Citras', 'url' => 'https://citras.es/', 'casa' => 'https://citras.es'],
     'gebrey' => ['nombre' => 'GEBREY', 'url' => 'https://gebrey.es/', 'casa' => 'https://gebrey.es'],
 ];
+
+/** De dónde salen las estadísticas. En «cifras», cada app o web de una fuente es un sitio: play:es.grgestor.plus. */
+const FUENTES = ['google_play' => 'play:', 'admob' => 'admob:', 'adsense' => 'adsense:'];
 
 /** Las webs; en las pruebas locales, las de PANEL_WEBS. */
 function webs(): array

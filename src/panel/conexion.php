@@ -84,6 +84,37 @@ function revisar_webs(): void
     bd()->commit();
 }
 
+/** Desde qué día se piden las estadísticas: Google corrige hasta el mes anterior al último día que había dado. */
+function estadisticas_desde(): string
+{
+    $todo = date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'));
+    $ultimo = valor("SELECT MIN(d) FROM (SELECT MAX(dia) d FROM cifras WHERE sitio LIKE '%:%' GROUP BY substr(sitio, 1, instr(sitio, ':')))");
+    return $ultimo === null ? $todo : max($todo, dia_mas($ultimo, '-75 days'));
+}
+
+/** Guarda las estadísticas de Google Play, AdMob y AdSense que trae GR Gestor Plus, desde ese día. */
+function guardar_estadisticas(array $d, string $desde): void
+{
+    q("DELETE FROM cifras WHERE sitio LIKE '%:%' AND dia >= ?", [$desde]);
+    $s = bd()->prepare("INSERT OR REPLACE INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, '', ?)");
+    foreach ($d['series'] as $x) {
+        if (!isset(FUENTES[$x['fuente'] ?? '']) || !is_string($x['objeto'] ?? null) || !is_array($x['metricas'] ?? null)) {
+            continue;
+        }
+        $sitio = FUENTES[$x['fuente']] . mb_substr($x['objeto'], 0, 120);
+        $nombre = mb_substr((string)($x['nombre'] ?? $x['objeto']), 0, 60);
+        foreach ($x['metricas'] as $clave => $dias) {
+            foreach (is_array($dias) ? $dias : [] as $dia => $n) {
+                if (es_dia($dia) && $dia >= $desde) {
+                    $s->execute([$sitio, $dia, mb_substr((string)$clave, 0, 60), $nombre, (int)$n]);
+                }
+            }
+        }
+    }
+    $leidas = array_filter(array_map(fn($t) => is_string($t) ? (int)strtotime($t) : 0, array_intersect_key(is_array($d['leidas'] ?? null) ? $d['leidas'] : [], FUENTES)));
+    poner_ajuste('leidas', (string)json_encode($leidas));
+}
+
 /**
  * Trae los totales de una web: sus visitas ya sumadas, sus cifras por día y sus ingresos. Va con un vale que la web
  * comprueba en vale.php, así que no hay claves que guardar en ninguna. Devuelve el error, o ''.
@@ -96,7 +127,8 @@ function traer_totales(string $sitio): string
     $desde = $antes === '' || ($w['visitas'] ?? true) === false ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
     $vale = b64url(random_bytes(32));
     pase_nuevo('vale', $vale, 60);
-    $c = abrir_url($w['totales'] . '?desde=' . $desde, 20, ['X-Vale: ' . $vale, 'Accept: application/json']);
+    $est = empty($w['estadisticas']) ? null : estadisticas_desde();
+    $c = abrir_url($w['totales'] . '?desde=' . $desde . ($est ? '&estadisticas=' . $est : ''), 20, ['X-Vale: ' . $vale, 'Accept: application/json']);
     $texto = curl_exec($c);
     $codigo = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
     $d = is_string($texto) && $codigo === 200 ? json_decode($texto, true) : null;
@@ -126,6 +158,9 @@ function traer_totales(string $sitio): string
     foreach ($lista('ingresos') as $x) {
         $producto = mb_substr((string)($x['producto'] ?? 'Otro'), 0, 60);
         q("INSERT INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, 'cts', ?) ON CONFLICT(sitio, dia, clave) DO UPDATE SET valor = valor + excluded.valor", [$sitio, $x['dia'], 'ingresos:' . $producto, $producto, (int)($x['cts'] ?? 0)]);
+    }
+    if ($est && is_array($d['estadisticas']['series'] ?? null)) {
+        guardar_estadisticas($d['estadisticas'], $est);
     }
     $ahora = [];
     foreach (is_array($d['ahora'] ?? null) ? array_slice($d['ahora'], 0, 8) : [] as $x) {
