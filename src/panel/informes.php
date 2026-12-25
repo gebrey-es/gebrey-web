@@ -2,6 +2,7 @@
 // Los informes de cada trimestre y de cada año, que llegan solos a hola@gebrey.es y se pueden abrir en el panel.
 declare(strict_types=1);
 require_once __DIR__ . '/negocio.php';
+require_once __DIR__ . '/buscadores.php';
 
 /** Los de antes de que hubiera informes no se mandan. */
 const PRIMER_INFORME = '2026-12-31';
@@ -104,6 +105,20 @@ function informe_html(array $x): string
     $r .= informe_tabla('Publicidad', $cab, $con('publicidad', repartida('publicidad', $t, 'sitio', objetos('admob:') + objetos('adsense:'), [], 'n')));
     $r .= informe_tabla('Visitas por web', $cab, $con('visitas', repartida('visitas', $t, 'sitio', $nombres(webs_con_visitas()), [], 'n')));
     $r .= informe_tabla('Cuentas nuevas', $cab, $con('cuentas', repartida('cuentas', $t, 'sitio', $nombres(array_filter(webs(), fn($w) => isset($w['totales']))), [], 'n')));
+    $r .= informe_tabla('Suscripciones', $cab, array_map(fn($m) => [MEDIDAS[$m][0], ...array_values(array_map(fn($n) => escrita($m, $n), contar($m, $t)))], ['altas', 'bajas']));
+    if (objetos('busca:')) {
+        $r .= informe_tabla('Búsquedas de Google', $cab, [...array_map(fn($m) => [MEDIDAS[$m][0], ...array_values(array_map(fn($n) => escrita($m, $n), contar($m, $t)))], ['clics_google', 'veces']), [MEDIDAS['posiciones'][0], ...array_values(posicion($t))]]);
+    }
+    foreach (['google' => 'Google', 'bing' => 'Bing'] as $k => $nombre) {
+        $paginas = [];
+        foreach (webs() as $web => $w) {
+            $n = isset($w['buscador']) ? array_map(fn($x) => paginas_de($web, $x[1])[$k], $t) : [];
+            if (array_filter($n, 'is_int')) {
+                $paginas[] = [$w['nombre'], ...array_values(array_map(fn($x) => $x === null ? '–' : num($x), $n))];
+            }
+        }
+        $r .= informe_tabla("Páginas en $nombre, al acabar", $cab, $paginas);
+    }
     $t['total'] = ['', $hasta];
     $r .= informe_tabla('Instalaciones por app', $cab + ['total' => 'Desde el inicio'], [...$con('instalaciones', repartida('instalaciones', $t, 'sitio', objetos('play:'), [], 'n')), ['Total', ...array_values(array_map(fn($n) => escrita('instalaciones', $n), contar('instalaciones', $t)))]]);
     $dias = 'Del ' . dia_corto($x['desde']) . ' al ' . dia_corto($hasta) . ' de ' . substr($hasta, 0, 4);

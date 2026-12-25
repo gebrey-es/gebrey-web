@@ -2,6 +2,8 @@
 // Lo común de las páginas del panel: cabecera, tablas de contadores, listas y gráfico.
 declare(strict_types=1);
 require_once __DIR__ . '/negocio.php';
+require_once __DIR__ . '/clientes.php';
+require_once __DIR__ . '/buscadores.php';
 
 const ICONOS = [
     'ajustes' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -63,14 +65,14 @@ function pie(): void
     echo '</main><div id="pista" role="tooltip" hidden></div></body></html>';
 }
 
-/** Una lista con barras, de diez en diez. $de: el total del que son parte (pone el porcentaje). */
-function lista(string $titulo, array $filas, int $de = 0, ?callable $nombre = null, ?callable $cifra = null): void
+/** Una lista con barras, de diez en diez. $de: el total del que son parte (pone el porcentaje). «largas»: los nombres, enteros. */
+function lista(string $titulo, array $filas, int $de = 0, ?callable $nombre = null, ?callable $cifra = null, string $clase = ''): void
 {
     if (!$filas) {
         return;
     }
     $max = max(1, ...array_map(fn($f) => abs((int)$f['n']), $filas));
-    echo '<section class="ficha"><h2>' . e($titulo) . '</h2><ol class="barras">';
+    echo '<section class="ficha"><h2>' . e($titulo) . '</h2><ol class="barras ' . $clase . '">';
     foreach (array_values($filas) as $i => $f) {
         $t = $nombre ? $nombre($f['nombre']) : $f['nombre'];
         echo '<li' . ($i >= 10 ? ' hidden' : '') . '><span class="que" title="' . e($t) . '">' . e($t) . '</span><span class="cuanto">' . ($cifra ? $cifra((int)$f['n']) : num((int)$f['n']))
@@ -254,13 +256,110 @@ function elegir(string $nombre, array $opciones, string $puesta, callable $enlac
     return '<nav class="periodos" aria-label="' . e($nombre) . '">' . $r . '</nav>';
 }
 
-/** Las webs que no funcionan, con desde cuándo. */
-function avisos(?string $web = null): void
+/** Lo que va debajo de una cifra. */
+function debajo(string $x): string
 {
-    foreach (filas("SELECT e.sitio, e.detalle, c.desde FROM estado e LEFT JOIN caidas c ON c.sitio = e.sitio AND c.hasta IS NULL WHERE e.estado = 'mal'") as $x) {
-        if (isset(webs()[$x['sitio']]) && ($web === null || $web === $x['sitio'])) {
-            echo '<p class="error" role="alert">' . icono('mal') . ' <span><b>' . e(webs()[$x['sitio']]['nombre']) . '</b> no funciona' . ($x['desde'] ? ' desde ' . e(cuando((int)$x['desde'])) : '') . '. ' . e($x['detalle']) . '.</span></p>';
+    return $x === '' ? '' : '<small>' . e($x) . '</small>';
+}
+
+/** De la visita al pago, en un producto. */
+function tabla_embudo(string $titulo, string $web, array $contadores): void
+{
+    $t = desde_que_hay_visitas($contadores, [entrada_de($web)]);
+    $x = embudo($web, $t);
+    $filas = [['Visitas', array_map(fn($n) => escrita('visitas', $n), $x['visitas']), '']];
+    foreach (['registros', 'pagan'] as $m) {
+        $filas[] = [MEDIDAS[$m][0], array_map(fn($k) => num($x[$m][$k]) . debajo(empty($x['visitas'][$k]) || !$x[$m][$k] ? '' : tasa($x[$m][$k], $x['visitas'][$k])), array_keys($t)), ''];
+    }
+    foreach (['registros', 'pagan'] as $m) {
+        foreach (APARTE as $como => $_) {
+            if (array_filter($x["$m $como"])) {
+                $filas[] = [MEDIDAS[$m][0] . ' ' . $como, array_map('num', $x["$m $como"]), 'aparte'];
+            }
         }
+    }
+    tabla($titulo, columnas($t), $filas, '<span class="gris">% de las visitas</span>');
+}
+
+/** Desde dónde llegan los que entran, los que se registran y los que pagan. */
+function tabla_origenes(array $tramo, ?string $web = null): void
+{
+    [$t] = desde_que_hay_visitas([$tramo], $web === null ? [] : [entrada_de($web)]);
+    $filas = [];
+    foreach (origenes($t, $web) as $origen => $n) {
+        $filas[] = [e(nombre_origen($origen)), array_map(fn($x) => $x ? num($x) : '–', $n), ''];
+    }
+    if ($filas) {
+        tabla('De dónde llegan', [['Visitas', ''], [MEDIDAS['registros'][0], ''], [MEDIDAS['pagan'][0], '']], $filas, '<span class="gris">' . ($t[0] === $t[1] ? 'hoy' : 'desde el ' . e(dia_corto($t[0]))) . '</span>');
+    }
+}
+
+/** Las suscripciones de los productos que las tienen: las que hay, las que entran y salen este mes y lo fijo al mes. */
+function tabla_suscripciones(array $webs, array $mes, ?callable $enlace = null): void
+{
+    $filas = [];
+    $total = ['activas' => 0, 'se_van' => 0, 'al_mes' => 0, 'altas' => 0, 'bajas' => 0];
+    $cifras = fn(array $s) => [num($s['activas']) . debajo($s['se_van'] ? num($s['se_van']) . ($s['se_van'] === 1 ? ' se va' : ' se van') : ''), num($s['altas']), num($s['bajas']), euros($s['al_mes'])];
+    foreach ($webs as $k => $w) {
+        if ($s = suscripciones_de($k)) {
+            foreach (['altas', 'bajas'] as $m) {
+                $s[$m] = (int)contar($m, [$mes], [$k])[0];
+            }
+            $filas[] = [$enlace ? $enlace($k, $w['nombre']) : e($w['nombre']), $cifras($s), ''];
+            foreach ($total as $x => $n) {
+                $total[$x] = $n + $s[$x];
+            }
+        }
+    }
+    if (count($filas) > 1) {
+        $filas[] = ['Total', $cifras($total), 'total'];
+    }
+    if ($filas) {
+        $desde = 'desde ' . dia_corto($mes[0]);
+        tabla('Suscripciones', [['Activas', 'ahora'], ['Altas', $desde], ['Bajas', $desde], ['Al mes', 'fijo']], $filas);
+    }
+}
+
+/** Cuántas páginas de cada web tienen Google y Bing, y cuánto ha cambiado en una semana. */
+function tabla_paginas(array $webs, ?callable $enlace = null): void
+{
+    $filas = [];
+    $total = ['web' => null, 'google' => null, 'bing' => null];
+    foreach ($webs as $k => $w) {
+        $x = paginas_de($k, hoy());
+        $antes = paginas_de($k, dia_mas(hoy(), '-7 days'));
+        if ($x['web'] === null && $x['bing'] === null) {
+            continue;
+        }
+        $cambio = fn(string $d) => $x[$d] === null || $antes[$d] === null || $x[$d] === $antes[$d] ? '' : ($x[$d] > $antes[$d] ? '+' : '−') . num(abs($x[$d] - $antes[$d])) . ' en 7 días';
+        $google = match (true) {
+            problema_en_google($k) === 'sin_propiedad' => 'sin conectar',
+            problema_en_google($k) === 'error' => 'error al leer',
+            $x['miradas'] !== null => 'miradas ' . num($x['miradas']),
+            $antes['miradas'] !== null => '',
+            default => $cambio('google'),
+        };
+        $n = fn(string $d) => $x[$d] === null ? '–' : num($x[$d]);
+        $filas[] = [$enlace ? $enlace($k, $w['nombre']) : e($w['nombre']), [$n('web'), $n('google') . debajo($google), $n('bing') . debajo($cambio('bing'))], ''];
+        foreach ($total as $d => $t) {
+            $total[$d] = $x[$d] === null ? $t : $t + $x[$d];
+        }
+    }
+    if (count($filas) > 1) {
+        $filas[] = ['Total', array_map(fn($t) => $t === null ? '–' : num($t), $total), 'total'];
+    }
+    if ($filas) {
+        tabla('Páginas en Google y Bing', [['En la web', 'sitemap'], ['En Google', ''], ['En Bing', '']], $filas);
+    }
+}
+
+/** Lo que más buscan en Google los que llegan. $de_cual: con la web de cada búsqueda. */
+function tabla_busquedas(array $busquedas, bool $de_cual): void
+{
+    if ($busquedas) {
+        tabla('Lo que más buscan en Google', [['Clics', ''], ['Veces que sales', ''], ['Posición', '']], array_map(fn($x) => [
+            e($x['texto']) . ($de_cual ? ' <span class="chapa">' . e(webs()[$x['web']]['nombre']) . '</span>' : ''), [num($x['clics']), num($x['veces']), num($x['posicion'], 1)], '',
+        ], $busquedas), '<span class="gris">últimos 28 días</span>');
     }
 }
 

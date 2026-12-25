@@ -84,15 +84,19 @@ function revisar_webs(): void
     bd()->commit();
 }
 
-/** Desde qué día se piden las estadísticas: Google corrige hasta el mes anterior al último día que había dado. Si falta alguna fuente, todo: la primera vez trae su historia. */
+/**
+ * Desde qué día se piden las estadísticas: Google corrige hasta el mes anterior al último día que había dado. Una fuente que
+ * se lee por primera vez trae su historia, así que esa vez se pide todo («historia» dice de cuáles ya se ha pedido).
+ */
 function estadisticas_desde(): string
 {
     $todo = date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'));
     $ultimos = array_column(filas("SELECT MAX(dia) d FROM cifras WHERE sitio LIKE '%:%' GROUP BY substr(sitio, 1, instr(sitio, ':'))"), 'd');
-    return count($ultimos) < count(FUENTES) ? $todo : max($todo, dia_mas(min($ultimos), '-75 days'));
+    $falta = array_diff(array_keys((array)json_decode(ajuste('leidas', '{}'), true)), json_decode(ajuste('historia', '[]'), true));
+    return !$ultimos || $falta || ajuste('historia') === '' ? $todo : max($todo, dia_mas(min($ultimos), '-75 days'));
 }
 
-/** Guarda las estadísticas de Google Play, AdMob y AdSense que trae GR Gestor Plus, desde ese día. */
+/** Guarda las estadísticas de Google Play, los anuncios y los buscadores que trae GR Gestor Plus, desde ese día. */
 function guardar_estadisticas(array $d, string $desde): void
 {
     q("DELETE FROM cifras WHERE sitio LIKE '%:%' AND dia >= ?", [$desde]);
@@ -106,13 +110,55 @@ function guardar_estadisticas(array $d, string $desde): void
         foreach ($x['metricas'] as $clave => $dias) {
             foreach (is_array($dias) ? $dias : [] as $dia => $n) {
                 if (es_dia($dia) && $dia >= $desde) {
-                    $s->execute([$sitio, $dia, mb_substr((string)$clave, 0, 60), $nombre, (int)$n]);
+                    $s->execute([$sitio, $dia, mb_substr((string)$clave, 0, 120), $nombre, (int)$n]);
                 }
             }
         }
     }
     $leidas = array_filter(array_map(fn($t) => is_string($t) ? (int)strtotime($t) : 0, array_intersect_key(is_array($d['leidas'] ?? null) ? $d['leidas'] : [], FUENTES)));
     poner_ajuste('leidas', (string)json_encode($leidas));
+    if ($desde <= date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'))) {
+        poner_ajuste('historia', (string)json_encode(array_keys($leidas)));
+    }
+}
+
+/** Las que hay, las que se van, lo fijo al mes y los cobros que fallan; y por día, altas, bajas y desde dónde llega quien se registra y quien paga. */
+function guardar_cobro(string $sitio, array $d, string $desde): void
+{
+    $s = bd()->prepare("INSERT OR REPLACE INTO cifras (sitio, dia, clave, nombre, unidad, valor) VALUES (?, ?, ?, ?, '', ?)");
+    $poner = function (mixed $dias, string $clave, string $nombre) use ($s, $sitio, $desde): void {
+        foreach (is_array($dias) ? $dias : [] as $dia => $n) {
+            if (es_dia($dia) && $dia >= $desde && (int)$n > 0) {
+                $s->execute([$sitio, $dia, $clave, $nombre, (int)$n]);
+            }
+        }
+    };
+    $poner($d['suscripciones']['altas'] ?? null, 'altas', 'Altas');
+    $poner($d['suscripciones']['bajas'] ?? null, 'bajas', 'Bajas');
+    foreach (['registros' => 'registro:', 'pagan' => 'pago:'] as $que => $clave) {
+        foreach (is_array($d['embudo'][$que] ?? null) ? $d['embudo'][$que] : [] as $dia => $origenes) {
+            foreach (is_array($origenes) ? $origenes : [] as $origen => $n) {
+                $origen = mb_substr((string)$origen, 0, 40);
+                $poner([$dia => $n], $clave . $origen, $origen);
+            }
+        }
+    }
+    poner_ajuste('suscripciones:' . $sitio, (string)json_encode(array_map('intval', array_intersect_key($d['suscripciones'], ['activas' => 1, 'se_van' => 1, 'al_mes' => 1, 'fallan' => 1]))));
+}
+
+/** Lo más buscado en Google de cada web y lo que no se ha podido leer de ellas. */
+function guardar_busquedas(array $d): void
+{
+    $r = [];
+    foreach ($d['busquedas'] as $web => $lista) {
+        foreach (is_array($lista) ? array_slice($lista, 0, 50) : [] as $x) {
+            if (is_string($x['texto'] ?? null)) {
+                $r[(string)$web][] = ['texto' => mb_substr($x['texto'], 0, 120), 'clics' => (int)($x['clics'] ?? 0), 'veces' => (int)($x['veces'] ?? 0), 'posicion' => (float)($x['posicion'] ?? 0)];
+            }
+        }
+    }
+    poner_ajuste('busquedas', (string)json_encode($r, JSON_UNESCAPED_UNICODE));
+    poner_ajuste('buscadores', (string)json_encode(array_filter(is_array($d['buscadores'] ?? null) ? $d['buscadores'] : [], 'is_string')));
 }
 
 /**
@@ -123,8 +169,9 @@ function traer_totales(string $sitio): string
 {
     $w = webs()[$sitio];
     $antes = ajuste('totales:' . $sitio);
-    // los ingresos se pueden apuntar con meses de retraso: de la web que los lleva se lee siempre todo
-    $desde = $antes === '' || ($w['visitas'] ?? true) === false ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
+    // los ingresos se pueden apuntar con meses de retraso: de la web que los lleva se lee siempre todo; de las demás, la primera
+    // vez que se piden sus suscripciones
+    $desde = $antes === '' || ajuste('suscripciones:' . $sitio) === '' || ($w['visitas'] ?? true) === false ? date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months')) : dia_mas($antes, '-35 days');
     $vale = b64url(random_bytes(32));
     pase_nuevo('vale', $vale, 60);
     $est = empty($w['estadisticas']) ? null : estadisticas_desde();
@@ -167,6 +214,12 @@ function traer_totales(string $sitio): string
     }
     if ($est && is_array($d['estadisticas']['series'] ?? null)) {
         guardar_estadisticas($d['estadisticas'], $est);
+    }
+    if ($est && is_array($d['busquedas'] ?? null)) {
+        guardar_busquedas($d);
+    }
+    if (is_array($d['suscripciones'] ?? null)) {
+        guardar_cobro($sitio, $d, $desde);
     }
     $ahora = [];
     foreach (is_array($d['ahora'] ?? null) ? array_slice($d['ahora'], 0, 8) : [] as $x) {

@@ -11,20 +11,21 @@ const ESQUEMA = 1;
 
 /**
  * Las webs que sigue el panel. «casa»: desde dónde llega su visto.js. «totales»: la dirección que da sus cifras
- * (ver conexion.php). «visitas» => false: es una aplicación con cuentas, no se cuentan sus visitas. «estadisticas»: da
- * también las de Google Play, AdMob y AdSense de todas las apps y webs.
+ * (ver conexion.php). «visitas» => false: es una aplicación con cuentas, no se cuentan sus visitas; «entrada», la web por la
+ * que se llega a ella. «estadisticas»: da también las de Google Play, los anuncios y los buscadores de todas las apps y webs.
+ * «buscador»: como se llama en ellas, y «consola», su propiedad en Search Console.
  */
 const WEBS = [
-    'groposiciones' => ['nombre' => 'GR Oposiciones', 'url' => 'https://www.groposiciones.es/', 'totales' => 'https://www.groposiciones.es/totales.php', 'panel' => 'https://www.groposiciones.es/admin/'],
-    'grgestor' => ['nombre' => 'GR Gestor', 'url' => 'https://grgestor.es/', 'casa' => 'https://grgestor.es'],
-    'plus' => ['nombre' => 'GR Gestor Plus', 'url' => 'https://plus.grgestor.es/app/', 'salud' => 'https://plus.grgestor.es/api/salud', 'totales' => 'https://plus.grgestor.es/api/totales', 'visitas' => false, 'estadisticas' => true, 'panel' => 'https://plus.grgestor.es/app/'],
-    'forma' => ['nombre' => 'GR Forma', 'url' => 'https://forma.gebrey.es/', 'casa' => 'https://forma.gebrey.es', 'panel' => 'https://forma.gebrey.es/plataforma/'],
-    'citras' => ['nombre' => 'Citras', 'url' => 'https://citras.es/', 'casa' => 'https://citras.es'],
-    'gebrey' => ['nombre' => 'GEBREY', 'url' => 'https://gebrey.es/', 'casa' => 'https://gebrey.es'],
+    'groposiciones' => ['nombre' => 'GR Oposiciones', 'url' => 'https://www.groposiciones.es/', 'totales' => 'https://www.groposiciones.es/totales.php', 'panel' => 'https://www.groposiciones.es/admin/', 'buscador' => 'groposiciones.es', 'consola' => 'sc-domain:groposiciones.es'],
+    'grgestor' => ['nombre' => 'GR Gestor', 'url' => 'https://grgestor.es/', 'casa' => 'https://grgestor.es', 'buscador' => 'grgestor.es', 'consola' => 'https://grgestor.es/'],
+    'plus' => ['nombre' => 'GR Gestor Plus', 'url' => 'https://plus.grgestor.es/app/', 'salud' => 'https://plus.grgestor.es/api/salud', 'totales' => 'https://plus.grgestor.es/api/totales', 'visitas' => false, 'entrada' => 'grgestor', 'estadisticas' => true, 'panel' => 'https://plus.grgestor.es/app/'],
+    'forma' => ['nombre' => 'GR Forma', 'url' => 'https://forma.gebrey.es/', 'casa' => 'https://forma.gebrey.es', 'panel' => 'https://forma.gebrey.es/plataforma/', 'buscador' => 'forma.gebrey.es', 'consola' => 'sc-domain:gebrey.es'],
+    'citras' => ['nombre' => 'Citras', 'url' => 'https://citras.es/', 'casa' => 'https://citras.es', 'buscador' => 'citras.es'],
+    'gebrey' => ['nombre' => 'GEBREY', 'url' => 'https://gebrey.es/', 'casa' => 'https://gebrey.es', 'buscador' => 'gebrey.es', 'consola' => 'sc-domain:gebrey.es'],
 ];
 
 /** De dónde salen las estadísticas. En «cifras», cada app o web de una fuente es un sitio: play:es.grgestor.plus. */
-const FUENTES = ['google_play' => 'play:', 'admob' => 'admob:', 'adsense' => 'adsense:'];
+const FUENTES = ['google_play' => 'play:', 'admob' => 'admob:', 'adsense' => 'adsense:', 'google_paginas' => 'google:', 'google_busquedas' => 'busca:', 'bing_paginas' => 'bing:'];
 
 /** Las webs; en las pruebas locales, las de PANEL_WEBS. */
 function webs(): array
@@ -214,7 +215,7 @@ function limpiar(): void
     foreach (['personas', 'paginas', 'salidas'] as $t) {
         q("DELETE FROM $t WHERE dia < ?", [$corte]);
     }
-    // lo que gana y suma cada año se queda; de Google Play y los anuncios se va el detalle
+    // lo que gana y suma cada año se queda; de Google Play, los anuncios y los buscadores se va el detalle
     q("DELETE FROM cifras WHERE dia < ? AND sitio LIKE '%:%' AND clave NOT IN ('instalaciones', 'micros')", [$corte]);
     q('DELETE FROM caidas WHERE hasta IS NOT NULL AND hasta < ?', [strtotime('-' . MESES_GUARDADOS . ' months')]);
 }
