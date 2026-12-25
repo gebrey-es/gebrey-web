@@ -82,6 +82,12 @@ function parte(int $x, int $de): string
     return $de > 0 ? num(100 * $x / $de) . ' %' : '';
 }
 
+/** Como parte(), con un decimal si es poco: 0,8 %. */
+function tasa(int $x, int $de): string
+{
+    return $x > 0 && 100 * $x < 10 * $de ? num(100 * $x / $de, 1) . ' %' : parte($x, $de);
+}
+
 /** «hoy a las 13:17», «ayer a las 9:02», «el 3 ene a las 8:00». */
 function cuando(int $t): string
 {

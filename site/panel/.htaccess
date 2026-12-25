@@ -2,7 +2,7 @@
 Options -Indexes
 DirectoryIndex index.php
 AddType application/manifest+json .webmanifest
-<FilesMatch "^(nucleo|cuentas|estadisticas|negocio|informes|conexion|llaves|vista)\.php$">
+<FilesMatch "^(nucleo|cuentas|estadisticas|negocio|clientes|buscadores|avisos|informes|conexion|llaves|vista)\.php$">
   Require all denied
 </FilesMatch>
 # las pestañas de antes: ahora todo está en una página

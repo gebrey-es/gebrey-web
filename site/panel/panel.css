@@ -89,7 +89,7 @@ thead th { color: var(--tinta-2); font-size: .8125rem; }
 /* los contadores: en el móvil, el nombre encima de sus cifras */
 .conta { font-size: .9375rem; }
 .conta th small, .conta td small { display: block; font-size: .75rem; line-height: 1.35; font-weight: 400; color: var(--tinta-2); }
-.conta thead th { color: var(--tinta); font-weight: 600; vertical-align: bottom; }
+.conta thead th { color: var(--tinta); font-weight: 600; vertical-align: bottom; overflow-wrap: normal; }
 .conta thead small { white-space: nowrap; }
 .conta td { font-weight: 600; white-space: nowrap; vertical-align: top; }
 .conta tbody th a { font-weight: 600; text-decoration-color: var(--linea-2); text-underline-offset: 3px; margin-right: 8px; }
@@ -113,6 +113,7 @@ thead th { color: var(--tinta-2); font-size: .8125rem; }
 .barras { list-style: none; padding: 0; display: grid; gap: 10px; }
 .barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; font-size: .9375rem; }
 .que { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.largas .que { white-space: normal; }
 .cuanto { font-variant-numeric: tabular-nums; font-weight: 600; }
 .cuanto small { display: inline-block; min-width: 3.2em; text-align: right; font-weight: 400; color: var(--tinta-2); }
 .barra { grid-column: 1 / -1; height: 6px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--primera); }
@@ -142,7 +143,7 @@ input { font: inherit; font-size: 1.0625rem; width: 100%; min-height: 48px; padd
   .conta tr > :nth-child(2) { padding-left: 0; }
   .conta thead tr { padding-top: 0; }
   .conta thead th:first-child { display: none; }
-  .conta thead th { font-size: .75rem; overflow-wrap: normal; }
+  .conta thead th { font-size: .75rem; }
   .conta thead small { font-size: .6875rem; }
   .conta tbody th, .conta .total > th { grid-column: 1 / -1; padding: 0 0 2px; }
   .conta td, .conta .grande td { font-size: .875rem; }

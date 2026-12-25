@@ -7,6 +7,8 @@ require_once __DIR__ . '/estadisticas.php';
 const SON_ANUNCIOS = "clave = 'micros' AND (sitio LIKE 'admob:%' OR sitio LIKE 'adsense:%')";
 /** Lo cobrado viene en céntimos y lo de los anuncios, en millonésimas de euro: se suma todo en millonésimas. */
 const EN_MICROS = "valor * (CASE WHEN clave = 'micros' THEN 1 ELSE 10000 END)";
+/** Las cifras sueltas que da cada web, sin las que tienen su propio sitio en el panel. */
+const SON_CIFRAS = "clave NOT LIKE '%:%' AND clave NOT IN ('altas', 'bajas')";
 const SON_INGRESOS = "(clave LIKE 'ingresos:%' OR (" . SON_ANUNCIOS . '))';
 
 /** Lo que se cuenta: [nombre, tabla, lo que se suma, de qué filas, cómo se escribe]. Una visita es una persona en un día. */
@@ -21,7 +23,14 @@ const MEDIDAS = [
     'vistas' => ['Páginas vistas', 'paginas', 'vistas', '1', 'num'],
     'cuentas' => ['Cuentas nuevas', 'cifras', 'valor', "clave = 'cuentas_nuevas'", 'num'],
     'negocios' => ['Negocios nuevos', 'cifras', 'valor', "clave = 'negocios_nuevos'", 'num'],
-    'cifras' => ['', 'cifras', 'valor', "clave NOT LIKE 'ingresos:%'", 'num'],
+    'registros' => ['Se registran', 'cifras', 'valor', "clave LIKE 'registro:%'", 'num'],
+    'pagan' => ['Pagan', 'cifras', 'valor', "clave LIKE 'pago:%'", 'num'],
+    'altas' => ['Suscripciones nuevas', 'cifras', 'valor', "clave = 'altas'", 'num'],
+    'bajas' => ['Bajas', 'cifras', 'valor', "clave = 'bajas'", 'num'],
+    'cifras' => ['', 'cifras', 'valor', SON_CIFRAS, 'num'],
+    'clics_google' => ['Clics', 'cifras', 'valor', "clave = 'clics_busqueda'", 'num'],
+    'veces' => ['Veces que sales', 'cifras', 'valor', "clave = 'veces'", 'num'],
+    'posiciones' => ['Posición media', 'cifras', 'valor', "clave = 'posiciones'", 'num'],
     'instalaciones' => ['Instalaciones', 'cifras', 'valor', "clave = 'instalaciones'", 'num'],
     'desinstalaciones' => ['Desinstalaciones', 'cifras', 'valor', "clave = 'desinstalaciones'", 'num'],
     'fichas' => ['Visitas a la ficha', 'cifras', 'valor', "clave = 'visitas'", 'num'],
@@ -29,6 +38,7 @@ const MEDIDAS = [
 ];
 const DE_PLAY = ['instalaciones', 'desinstalaciones', 'fichas', 'fallos'];
 const DE_VISITAS = ['visitas', 'nuevas', 'vuelven', 'vistas'];
+const DE_BUSQUEDAS = ['clics_google', 'veces', 'posiciones'];
 
 /** El primer día en que se ingresó al menos un céntimo. */
 function primer_ingreso(): ?string
@@ -99,10 +109,10 @@ function lecturas(): array
     return array_map('intval', (array)json_decode(ajuste('leidas', '{}'), true));
 }
 
-/** Cuándo se leyeron por última vez los ingresos: van con lo demás. */
+/** Cuándo se leyeron por última vez los ingresos: van con Google Play y los anuncios. */
 function leido(): int
 {
-    return max([0, ...array_values(lecturas())]);
+    return max([0, ...array_values(array_intersect_key(lecturas(), ['google_play' => 1, 'admob' => 1, 'adsense' => 1]))]);
 }
 
 /** Cuándo se leyeron los anuncios. Si una fuente deja de leerse, lo que falta no es un cero: vale la más atrasada. */
@@ -124,6 +134,9 @@ function se_sabe(string $medida, array $sitios = []): array
     if (in_array($medida, ['publicidad', 'impresiones', 'clics'], true)) {
         // sus días son los de Los Ángeles
         return [valor('SELECT MIN(dia) FROM cifras WHERE ' . SON_ANUNCIOS . en_sitios($sitios), $sitios) ?? '9999', (new DateTimeImmutable('@' . anuncios_leidos($sitios)))->setTimezone(new DateTimeZone('America/Los_Angeles'))->format('Y-m-d')];
+    }
+    if (in_array($medida, DE_BUSQUEDAS, true)) {
+        return array_values(filas("SELECT COALESCE(MIN(dia), '9999') a, COALESCE(MAX(dia), '') b FROM cifras WHERE sitio LIKE 'busca:%'" . en_sitios($sitios), $sitios)[0]);
     }
     return ['', $medida === 'ingresos' ? date('Y-m-d', leido()) : hoy()];
 }
