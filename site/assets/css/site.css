@@ -18,6 +18,7 @@
   --c-vch: #ff5a47;             /* ViaConextaHub: coral tajinaste */
   --c-appequipo: #c6e85a;       /* AppEquipo: lima */
   --c-citras: #3fc1b0;          /* Citras: verde atlántico */
+  --c-grforma: #ffa24d;         /* GR Forma: naranja */
   --c-grgestorplus: #f2d24b;    /* GR Gestor Plus: el oro del «Plus» */
   --c-marnin: #4fa8ff;          /* Marnin: azul atlántico */
   --c-apps: #ff86c8;            /* Apps: rosa */
@@ -58,6 +59,7 @@
     --c-vch: #d6301f;
     --c-appequipo: #4d7f0a;
     --c-citras: #137e71;
+    --c-grforma: #a34e00;
     --c-grgestorplus: #786000;
     --c-marnin: #1b6fd0;
     --c-apps: #c4177a;
@@ -80,6 +82,7 @@
   --c-vch: #d6301f;
   --c-appequipo: #4d7f0a;
   --c-citras: #137e71;
+  --c-grforma: #a34e00;
   --c-grgestorplus: #786000;
   --c-marnin: #1b6fd0;
   --c-apps: #c4177a;
