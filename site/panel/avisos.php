@@ -3,9 +3,9 @@
 declare(strict_types=1);
 require_once __DIR__ . '/vista.php';
 
-/** Google y las tiendas se leen cuatro veces al día: pasado este tiempo, algo falla. */
+/** Stripe se lee cada hora; Google y las tiendas, cuatro veces al día: pasado este tiempo, algo falla. */
 const SIN_LEER = 36 * 3600;
-const LEIDO_DE = ['google_play' => 'Google Play', 'admob' => 'AdMob', 'adsense' => 'AdSense', 'google_paginas' => 'Páginas en Google', 'google_busquedas' => 'Búsquedas de Google', 'bing_paginas' => 'Bing'];
+const LEIDO_DE = ['stripe' => 'Stripe', 'google_play' => 'Google Play', 'admob' => 'AdMob', 'adsense' => 'AdSense', 'google_paginas' => 'Páginas en Google', 'google_busquedas' => 'Búsquedas de Google', 'bing_paginas' => 'Bing'];
 
 /** Las que no funcionan, con desde cuándo. */
 function webs_caidas(): array

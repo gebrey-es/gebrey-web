@@ -115,7 +115,7 @@ function guardar_estadisticas(array $d, string $desde): void
             }
         }
     }
-    $leidas = array_filter(array_map(fn($t) => is_string($t) ? (int)strtotime($t) : 0, array_intersect_key(is_array($d['leidas'] ?? null) ? $d['leidas'] : [], FUENTES)));
+    $leidas = array_filter(array_map(fn($t) => is_string($t) ? (int)strtotime($t) : 0, array_intersect_key(is_array($d['leidas'] ?? null) ? $d['leidas'] : [], FUENTES + ['stripe' => ''])));
     poner_ajuste('leidas', (string)json_encode($leidas));
     if ($desde <= date('Y-m-d', strtotime('-' . MESES_GUARDADOS . ' months'))) {
         poner_ajuste('historia', (string)json_encode(array_keys($leidas)));

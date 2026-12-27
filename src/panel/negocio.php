@@ -109,10 +109,10 @@ function lecturas(): array
     return array_map('intval', (array)json_decode(ajuste('leidas', '{}'), true));
 }
 
-/** Cuándo se leyeron por última vez los ingresos: van con Google Play y los anuncios. */
+/** Cuándo se leyeron por última vez los ingresos: Stripe, cada hora; Google Play y los anuncios, varias veces al día. */
 function leido(): int
 {
-    return max([0, ...array_values(array_intersect_key(lecturas(), ['google_play' => 1, 'admob' => 1, 'adsense' => 1]))]);
+    return max([0, ...array_values(array_intersect_key(lecturas(), ['stripe' => 1, 'google_play' => 1, 'admob' => 1, 'adsense' => 1]))]);
 }
 
 /** Cuándo se leyeron los anuncios. Si una fuente deja de leerse, lo que falta no es un cero: vale la más atrasada. */
