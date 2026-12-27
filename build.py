@@ -129,6 +129,24 @@ SHOT_CITRAS = """<div class="shot flujo" aria-hidden="true">
   </div>
 </div>"""
 
+SHOT_FORMA = """<div class="shot flujo" aria-hidden="true">
+  <div class="pasos">
+    <div class="paso pc" style="--i:0"><span class="chip on">Tema 4</span><span>Lección leída y <b>20</b> preguntas, con su explicación</span></div>
+    <span class="linea pc" style="--i:1"></span>
+    <div class="paso pc" style="--i:2"><span class="chip">En directo</span><span><b>19:00</b> Clase con chat y preguntas</span></div>
+    <span class="linea pc" style="--i:3"></span>
+    <div class="paso pc" style="--i:4"><span class="chip">Certificado</span><span>Con un código que cualquiera puede comprobar</span></div>
+  </div>
+  <div class="nomina pc" style="--i:5">
+    <span class="nomina-t">Tu academia · este mes</span>
+    <div class="row"><span>Alumnos</span><span class="price">46</span></div>
+    <div class="row"><span>Cursos</span><span class="price">5</span></div>
+    <div class="row"><span>Clases en directo</span><span class="price">8</span></div>
+    <div class="row"><span>Certificados</span><span class="price">12</span></div>
+    <span class="bar w4 hot pc" style="--i:7"></span>
+  </div>
+</div>"""
+
 SHOT_WEB = """<div class="shot web" aria-hidden="true">
   <div class="dots"><i class="pc" style="--i:0"></i><i class="pc" style="--i:1"></i><i class="pc" style="--i:2"></i></div>
   <div class="win pc" style="--i:1">
@@ -149,9 +167,9 @@ PROJECTS = [
         url2=OPOSICIONES + "o/scs-celador", link2="Probar un test",
         llm="Test de oposiciones gratis con las preguntas de los repertorios y exámenes (más de cien oposiciones, con todas las del Servicio Canario de la Salud): "
             "test corregidos al momento, simulacros con tiempo y penalización, repaso de fallos y repaso espaciado. Gratis con anuncios (3 test al día de hasta 25 preguntas por oposición); "
-            "Premium, 6,99 € al mes con impuestos incluidos, sin límites ni anuncios. No es una web oficial. Sitio: " + OPOSICIONES
+            "Premium, 6,99 € al mes con impuestos incluidos, sin límites ni anuncios; Plus, 9,99 € al mes, con el temario de una oposición explicado tema a tema. No es una web oficial. Sitio: " + OPOSICIONES
             + ". Un test sin cuenta: " + OPOSICIONES + "o/scs-celador",
-        schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"}]}',
+        schema='{"@type":"WebApplication","name":"GR Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"' + OPOSICIONES + '","description":"Test de oposiciones con las preguntas de los repertorios y exámenes: más de cien oposiciones, con todas las del Servicio Canario de la Salud. Simulacros, repaso de fallos y estadísticas. No es una web oficial.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Gratis con anuncios: 3 test al día de hasta 25 preguntas por oposición"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios, con simulacros y repaso espaciado; al mes, impuestos incluidos"},{"@type":"Offer","price":"9.99","priceCurrency":"EUR","description":"Plus: lo de Premium y el temario de una oposición; al mes, impuestos incluidos"}]}',
         shot=site_shot("oposiciones", "GR Oposiciones")),
     dict(
         slug="grgestorplus", name="GR Gestor Plus", color="var(--c-grgestorplus)", kind="producto",
@@ -159,7 +177,7 @@ PROJECTS = [
         one="La empresa hace sus presupuestos y sus facturas con QR tributario, guarda sus papeles y lleva los fichajes de su equipo. Su asesoría fiscal entra a llevar sus cuentas y su gestoría, sus papeles y su plantilla, cada una solo con lo suyo. Gratis con anuncios o por módulos: se paga solo lo que se usa. Todo, en <a href=\"https://grgestor.es/\">grgestor.es</a>.",
         # Ya está en Google Play (desde el 20-12-2026): el primer botón lleva a su ficha y el segundo, a su demo sin cuenta.
         # Su web es grgestor.es (enlazada en el párrafo), que ya solo la presenta a ella (y a GR Fichajes aparte): GR Gestor,
-        # la app de solo facturar, se ha retirado y sus cuentas pasan a GR Gestor Plus. Solo dos botones: con tres, la
+        # la app de solo facturar, vuelve el 27-12-2026 en prueba cerrada: no se nombra hasta que sea pública. Solo dos botones: con tres, la
         # escena no cabe en un móvil.
         url=PLAY_PLUS, link="Descargar en Google Play",
         url2="https://plus.grgestor.es/app/demo/administrador", link2="Probar la demo",
@@ -173,7 +191,6 @@ PROJECTS = [
             "al año, un 15 % menos. Cada negocio conecta su asesoría fiscal y su gestoría, y cada una ve solo lo suyo: la asesoría fiscal "
             "paga 6,99 € por cliente y mes y lleva sus Cuentas (el cliente ya no las paga); la gestoría paga 6,99 € por cliente y módulo, "
             "Fichajes y Papeles (13,98 € con los dos; el cliente ya no paga Papeles). Sin cuota del despacho, sin tramos ni límites, y 60 días gratis. "
-            "GR Gestor, la app de solo facturar de antes, se ha retirado: sus cuentas pasan a GR Gestor Plus. "
             "Web: https://grgestor.es. Privacidad: https://grgestor.es/plus-privacidad.html. "
             "Demo sin cuenta: como la empresa, https://plus.grgestor.es/app/demo/administrador; como asesoría fiscal, https://plus.grgestor.es/app/demo/asesoria; "
             "como gestoría, https://plus.grgestor.es/app/demo/gestoria; como empleado, https://plus.grgestor.es/app/demo/empleado",
@@ -217,6 +234,20 @@ PROJECTS = [
         schema='{"@type":"SoftwareApplication","name":"Citras","applicationCategory":"MedicalApplication","operatingSystem":"Web","url":"https://citras.es/","description":"Registro asistencial para preventivos sanitarios: cada asistencia registrada en segundos desde el móvil, también sin cobertura, mapa en directo para la coordinación y memorias en PDF y Excel. Un producto de GebRey.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"74","priceCurrency":"EUR","description":"Básico: hasta 5 personas y eventos ilimitados; al mes, impuestos aparte"}}',
         shot=SHOT_CITRAS),
     dict(
+        slug="grforma", name="GR Forma", color="var(--c-grforma)", kind="producto",
+        kicker="Plataforma de formación online para academias y centros",
+        # GR Forma (forma.gebrey.es, repo GRForma). Los precios son los de su portada (Plataforma → Planes y precios).
+        one="Tu campus con tu marca: lecciones, test con la explicación de cada respuesta, clases en directo, certificados que se pueden comprobar y venta de cursos. Para academias de oposiciones, centros de formación y empresas. Desde 49 € al mes, más impuestos.",
+        url="https://forma.gebrey.es/", link="Entrar en forma.gebrey.es",
+        url2="https://forma.gebrey.es/demo/", link2="Probar la demo",
+        llm="Plataforma de formación online (LMS) en la nube para academias, también de oposiciones, centros de formación y empresas de España: cada cliente tiene su campus con su marca, "
+            "con lecciones y vídeos, test con explicaciones, repaso espaciado, clases en directo, certificados verificables y venta de cursos con tarjeta. "
+            "Básico, 49 € al mes (hasta 50 alumnos al año); Profesional, 99 € (hasta 200); Empresa, desde 199 € (hasta 500, ampliable); más impuestos. "
+            "Sitio: https://forma.gebrey.es/ Demo sin cuenta: https://forma.gebrey.es/demo/ "
+            "Para academias de oposiciones: https://forma.gebrey.es/guias/plataforma-para-academias-de-oposiciones",
+        schema='{"@type":"SoftwareApplication","name":"GR Forma","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://forma.gebrey.es/","description":"Plataforma de formación online para academias, centros de formación y empresas: un campus propio con su marca, lecciones, test con explicaciones, clases en directo, certificados verificables y venta de cursos.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"49","priceCurrency":"EUR","description":"Básico: hasta 50 alumnos al año; al mes, más impuestos"},{"@type":"Offer","price":"99","priceCurrency":"EUR","description":"Profesional: hasta 200 alumnos al año; al mes, más impuestos"},{"@type":"Offer","price":"199","priceCurrency":"EUR","description":"Empresa: desde ese precio, hasta 500 alumnos al año, ampliable; al mes, más impuestos"}]}',
+        shot=SHOT_FORMA),
+    dict(
         slug="viaconextahub", name="ViaConextaHub", color="var(--c-vch)", kind="producto",
         kicker="Plataforma para agencias de viajes",
         one="Un solo buscador para que cada agencia reserve con todos sus mayoristas, usando sus propias claves.",
@@ -238,9 +269,9 @@ PROJECTS = [
         llm=f"Sorteo en Regla (sorteos con bases legales y acta, por lista o con código QR; Android, gratis con anuncios). Google Play: {PLAY_SORTEO}. Privacidad: {SITE}/sorteo-en-regla-privacidad.html. "
             # su privacidad: la propia de la app en gebrey.es (REPERTORIOS_URL, más abajo), al día con la 1.4; la que enlaza la app.
             # La ficha de Google Play enlaza desde la 1.4.0 la de www.groposiciones.es, que trata la cuenta de la web.
-            f"GR Oposiciones · Test, antes Repertorios Oposiciones (practicar con las preguntas de los repertorios de oposiciones; Android, solo en España, gratis con anuncios y suscripción opcional sin anuncios). Google Play: {PLAY_REPERTORIOS}. Privacidad: {SITE}/repertorios-scs-privacidad.html",
+            f"GR Oposiciones · Test, antes Repertorios Oposiciones (practicar con las preguntas de los repertorios de oposiciones; Android, solo en España, gratis con anuncios; Premium, 6,99 € al mes, y Plus, 9,99 €, sin ellos). Google Play: {PLAY_REPERTORIOS}. Privacidad: {SITE}/repertorios-scs-privacidad.html",
         schema='{"@type":"SoftwareApplication","name":"Sorteo en Regla","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","url":"' + PLAY_SORTEO + '","description":"App para hacer sorteos con bases legales y acta: pegando una lista de nombres o con un código QR al que la gente se apunta desde su móvil. Gratuita, con anuncios.","author":{"@id":"' + ORG + '"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},'
-               '{"@type":"SoftwareApplication","name":"GR Oposiciones · Test","alternateName":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","url":"' + PLAY_REPERTORIOS + '","countriesSupported":"ES","description":"App para practicar con las preguntas de los repertorios de oposiciones. Gratuita con anuncios; una suscripción mensual opcional los quita.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"2.99","priceCurrency":"EUR","description":"Suscripción mensual sin anuncios"}]}',
+               '{"@type":"SoftwareApplication","name":"GR Oposiciones · Test","alternateName":"Repertorios Oposiciones","applicationCategory":"EducationalApplication","operatingSystem":"Android","url":"' + PLAY_REPERTORIOS + '","countriesSupported":"ES","description":"App para practicar con las preguntas de los repertorios de oposiciones. Gratuita con anuncios; las suscripciones opcionales, Premium y Plus, los quitan.","author":{"@id":"' + ORG + '"},"offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR"},{"@type":"Offer","price":"6.99","priceCurrency":"EUR","description":"Premium: sin límites ni anuncios; al mes, impuestos incluidos"},{"@type":"Offer","price":"9.99","priceCurrency":"EUR","description":"Plus: lo de Premium y el temario de una oposición; al mes, impuestos incluidos"}]}',
         # dos móviles: la interfaz real de Sorteo en Regla haciendo un sorteo y el pase de pantallas de GR Oposiciones · Test
         # (record-apps.js; su vídeo sigue siendo repertorios-movil). Ese pase es de la 1.3 (solo el SCS, con el temario dentro);
         # desde la 1.4 la app es solo test y el temario está en la web, así que la etiqueta no lo nombra. Hay que volver a montarlo
@@ -353,12 +384,13 @@ def quote_dialog():
 # ---------- qué hacemos y cómo: el texto propio de la portada ----------
 ABOUT = f"""    <div class="about" id="nosotros" aria-labelledby="t-nosotros">
       <h2 id="t-nosotros">Qué hacemos y cómo</h2>
-      <p class="about-lead">GebRey es un estudio de software de Santa Cruz de Tenerife. Hacemos productos propios para problemas concretos del día a día (estudiar una oposición, facturar, llevar el registro de jornada, coordinar una flota) y los mantenemos nosotros: el código, los servidores y la atención a quien los usa.</p>
+      <p class="about-lead">GebRey es un estudio de software de Santa Cruz de Tenerife. Hacemos productos propios para problemas concretos del día a día (estudiar una oposición, facturar, llevar el registro de jornada, dar cursos online, registrar las asistencias de un concierto) y los mantenemos nosotros: el código, los servidores y la atención a quien los usa.</p>
       <div class="about-cols">
         <article>
           <h3>Para quien prepara una oposición</h3>
           <p>En muchas oposiciones, como las del Servicio Canario de la Salud, el examen sale de un repertorio de preguntas que publica la Administración. Lo que más ayuda es practicar con esas preguntas hasta dominarlas, y para eso hicimos <a href="{OPOSICIONES}">GR Oposiciones</a>.</p>
           <p>Eliges tu oposición y haces test que se corrigen al momento, con la respuesta correcta a la vista. Los simulacros van con tiempo y con la penalización habitual (cada fallo resta un tercio de acierto con cuatro opciones). Con Premium, además, lo que fallas vuelve al día siguiente y lo que aciertas, al cabo de 1, 3, 7, 14 y 30 días, justo antes de olvidarlo. Empezar es gratis y no hace falta cuenta para probar un test.</p>
+          <p>También tiene temarios explicados tema a tema: el de <a href="{OPOSICIONES}temario/scs-celador">Celador del Servicio Canario de la Salud</a>, el de <a href="{OPOSICIONES}temario/sacyl-tcae">TCAE del SACYL</a> o el de <a href="{OPOSICIONES}temario/age-auxiliar-administrativo-del-estado">Auxiliar Administrativo del Estado</a>, entre otros.</p>
           <p>GR Oposiciones no es una web oficial ni actúa en nombre de ninguna Administración: las convocatorias, los temarios y las fechas se consultan siempre en el boletín oficial de cada una.</p>
         </article>
         <article>
@@ -450,6 +482,9 @@ def index_page(preview=False):
     <div class="end-foot">
       <span>GEBREY</span>
       <a href="{OPOSICIONES}">GR Oposiciones</a>
+      <a href="https://grgestor.es/">GR Gestor Plus</a>
+      <a href="https://citras.es/">Citras</a>
+      <a href="https://forma.gebrey.es/">GR Forma</a>
       <a href="legal.html">Aviso legal</a>
       <a href="privacidad.html">Privacidad y cookies</a>
     </div>
@@ -732,7 +767,8 @@ $responder($ok, $ok ? '' : 'No se ha podido enviar. Escríbeme a hola@gebrey.es.
 """
 
 def gracias_page():
-    out = head("Recibido — GEBREY", "Tu petición de presupuesto ha llegado.", SITE + "/gracias.html", "assets/css/site.css")
+    out = head("Recibido — GEBREY", "Tu petición de presupuesto ha llegado.", SITE + "/gracias.html", "assets/css/site.css",
+               '<meta name="robots" content="noindex">')
     out += header("index.html")
     out += '''
 <main id="main" class="wrap"><div class="legal">
@@ -766,7 +802,7 @@ def sitemap():
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 def llms():
-    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas de examen en www.groposiciones.es; GR Gestor Plus, GR Fichajes, Citras y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
+    lines = ["# GEBREY", "", "> Software y webs a medida desde Tenerife: productos propios (GR Oposiciones, test de oposiciones con las preguntas de examen en www.groposiciones.es; GR Gestor Plus, GR Fichajes, Citras, GR Forma y ViaConextaHub), apps para Android y webs y portales para clientes.", "",
              f"Contacto: {PERSON['email']} · {PERSON['phone']} · {PERSON['address'][0]}, {PERSON['address'][1]}"]
     for kind, titulo in (("producto", "Productos"), ("cliente", "Clientes"), ("servicio", "Servicios")):
         lines += ["", f"## {titulo}", ""]
