@@ -256,3 +256,27 @@ function poner_al_dia(): void
     limpiar();
     poner_ajuste('al_dia', (string)time());
 }
+
+/**
+ * Lo de cada día: poner el panel al día y mandar los informes que toquen, si han pasado $cada segundos desde la última vez.
+ * Lo piden tareas.php, al que avisa GitHub, y visto.php con la primera visita. «ok», «ya» (no toca) o «mal».
+ */
+function lo_de_cada_dia(int $cada): string
+{
+    if (!toca('tareas', $cada)) {
+        return 'ya';
+    }
+    set_time_limit(120);
+    ignore_user_abort(true);
+    poner_ajuste('tareas', (string)(time() - $cada + 3600)); // si se corta a medias o falla, se repite dentro de una hora
+    try {
+        require_once __DIR__ . '/informes.php';
+        poner_al_dia();
+        mandar_informes();
+    } catch (Throwable $x) {
+        error_log('Panel, lo de cada día: ' . $x->getMessage());
+        return 'mal';
+    }
+    poner_ajuste('tareas', (string)time());
+    return 'ok';
+}

@@ -1,9 +1,8 @@
 <?php
-// Lo de cada día: poner el panel al día y mandar los informes que toquen. Lo llama el workflow «Panel · cada día». No pide
+// Aquí avisa cada día el workflow «Panel · cada día», por si no ha habido ninguna visita que lo haga (visto.php). No pide
 // permiso porque no enseña ni deja elegir nada; como mucho, trabaja una vez cada tres horas.
 declare(strict_types=1);
 require __DIR__ . '/conexion.php';
-require __DIR__ . '/informes.php';
 
 header('Cache-Control: no-store');
 header('Content-Type: text/plain; charset=utf-8');
@@ -12,19 +11,10 @@ if (!es_post()) {
     http_response_code(405);
     exit;
 }
-set_time_limit(120);
-ignore_user_abort(true);
 const CADA = 3 * 3600;
-if (!toca('tareas', CADA)) {
-    exit('ya');
-}
-try {
-    poner_al_dia();
-    mandar_informes();
-    echo 'ok';
-} catch (Throwable $x) {
-    error_log('Panel, tareas: ' . $x->getMessage());
+$r = lo_de_cada_dia(CADA);
+if ($r === 'mal') {
     http_response_code(500);
     poner_ajuste('tareas', (string)(time() - CADA + 15)); // se puede volver a intentar en quince segundos
-    echo 'mal';
 }
+echo $r;

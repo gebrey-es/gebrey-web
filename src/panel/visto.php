@@ -3,6 +3,8 @@
 declare(strict_types=1);
 require __DIR__ . '/conexion.php';
 
+/** Algo menos de un día, para que no se vaya retrasando. */
+const CADA_DIA = 20 * 3600;
 const ROBOT = '/(?<!cu)bot|crawl|spider|slurp|preview|fetch|curl|wget|python|java\/|go-http|headless|lighthouse|monitor|scan|http-client|axios|okhttp|claude|anthropic/i';
 
 header('Cache-Control: no-store');
@@ -27,12 +29,14 @@ try {
     if (!es_de_casa() && !frenar('visto|' . ip(), 600, 3600)) {
         apuntar($sitio, $d, $ua);
     }
-    // sin hacer esperar a nadie: cada cuarto de hora se mira si las webs responden
-    if (function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request')) {
-        function_exists('litespeed_finish_request') ? litespeed_finish_request() : fastcgi_finish_request();
-        if (toca('revisadas', 900)) {
-            revisar_webs();
-        }
+    // sin hacer esperar a nadie: lo de cada día y, cada cuarto de hora, mirar si las webs responden
+    $acabar = current(array_filter(['litespeed_finish_request', 'fastcgi_finish_request'], 'function_exists'));
+    if ($acabar) {
+        $acabar();
+    }
+    lo_de_cada_dia(CADA_DIA);
+    if ($acabar && toca('revisadas', 900)) {
+        revisar_webs();
     }
 } catch (Throwable $x) {
     error_log('Panel, visto: ' . $x->getMessage());
